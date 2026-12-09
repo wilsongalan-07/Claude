@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import IkorartHero from './IkorartHero'
-import { MARCA, PAGOS, RAMOS, SERVICIOS, igLink, precio, waLink, type MetodoPago, type Ramo } from './ikorart.config'
+import { CATEGORIAS, MARCA, PAGOS, RAMOS, SERVICIOS, igLink, precio, waLink, type Categoria, type MetodoPago, type Ramo } from './ikorart.config'
 import isotipoCrema from './assets/isotipo-crema.png'
 import logoCrema from './assets/logo-crema.png'
 
@@ -57,8 +57,23 @@ function abrirWhatsApp(texto: string) {
   if (!w) window.location.href = url
 }
 
+/** Foto del ramo; sin foto, el isotipo sobre vino con la cantidad de flores. */
+function FotoRamo({ r, className, eager }: { r: Ramo; className?: string; eager?: boolean }) {
+  if (r.foto) {
+    return <img className={className} src={r.foto} alt={r.alt ?? `Ramo ${r.nombre}`} width={800} height={1000} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  }
+  return (
+    <span className={`ik-ph ik-ph--${r.categoria.toLowerCase()} ${className ?? ''}`} role="img" aria-label={`Ramo ${r.nombre}, ${r.flores}`}>
+      <img src={isotipoCrema} alt="" width={400} height={400} />
+      <span className="ik-ph__n">{r.flores}</span>
+    </span>
+  )
+}
+
 /* ------------------------------------------------------------- arreglos */
 function Arreglos({ onPedir }: { onPedir: (r: Ramo) => void }) {
+  const [filtro, setFiltro] = useState<Categoria | 'Todos'>('Todos')
+  const lista = filtro === 'Todos' ? RAMOS : RAMOS.filter((r) => r.categoria === filtro)
   return (
     <section id="arreglos" className="ik-band" aria-labelledby="arreglos-t">
       <header className="ik-sec-head">
@@ -69,11 +84,18 @@ function Arreglos({ onPedir }: { onPedir: (r: Ramo) => void }) {
           prefieras. Elige tu modelo y te confirmamos la disponibilidad por WhatsApp.
         </p>
       </header>
+      <div className="ik-filtros" role="group" aria-label="Filtrar por flor">
+        {(['Todos', ...CATEGORIAS] as const).map((c) => (
+          <button key={c} type="button" className="ik-filtro" aria-pressed={filtro === c} onClick={() => setFiltro(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
       <ul className="ik-cards">
-        {RAMOS.map((r) => (
+        {lista.map((r) => (
           <li key={r.id} className="ik-card">
             <button type="button" className="ik-card__art" onClick={() => onPedir(r)} aria-label={`Ver ${r.nombre}`}>
-              <img src={r.foto} alt={r.alt} width={800} height={1000} loading="lazy" decoding="async" />
+              <FotoRamo r={r} />
               <span className="ik-card__price">{precio(r.precio)}</span>
             </button>
             <p className="ik-card__k">{r.flores}</p>
@@ -152,7 +174,7 @@ function FichaRamo({ ramo, onClose }: { ramo: Ramo | null; onClose: () => void }
     >
       {shown && (
         <form className="ik-ficha__in" onSubmit={pedir}>
-          <img className="ik-ficha__img" src={shown.foto} alt={shown.alt} width={800} height={1000} />
+          <FotoRamo r={shown} className="ik-ficha__img" eager />
           <div className="ik-ficha__body">
             <button type="button" className="ik-ficha__x" onClick={onClose} aria-label="Cerrar">×</button>
             <p className="ik-label">{shown.flores}</p>
@@ -208,7 +230,7 @@ function DatoPago({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 function Pagos({ ramo }: { ramo: Ramo | null }) {
   const [metodo, setMetodo] = useState<MetodoPago['id']>('binance')
   const [nombre, setNombre] = useState('')
-  const [arreglo, setArreglo] = useState<string>(RAMOS[0].nombre)
+  const [arreglo, setArreglo] = useState<string>(RAMOS.find((r) => r.foto)?.nombre ?? RAMOS[0].nombre)
   const [fecha, setFecha] = useState('')
   const [referencia, setReferencia] = useState('')
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
@@ -297,7 +319,13 @@ function Pagos({ ramo }: { ramo: Ramo | null }) {
           <label>
             <span>Arreglo</span>
             <select value={arreglo} onChange={(e) => setArreglo(e.target.value)}>
-              {RAMOS.map((r) => <option key={r.id} value={r.nombre}>{r.nombre} — {precio(r.precio)}</option>)}
+              {CATEGORIAS.map((c) => (
+                <optgroup key={c} label={c}>
+                  {RAMOS.filter((r) => r.categoria === c).map((r) => (
+                    <option key={r.id} value={r.nombre}>{r.nombre} · {r.flores} — {precio(r.precio)}</option>
+                  ))}
+                </optgroup>
+              ))}
               {SERVICIOS.map((sv) => <option key={sv}>{sv}</option>)}
               <option>Personalizado</option>
             </select>

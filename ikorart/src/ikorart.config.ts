@@ -85,55 +85,62 @@ export const PAGOS: MetodoPago[] = [
   },
 ]
 
-/** Colección de ramos. Precio en dólares; edita aquí nombres, textos y precios. */
+/** Colección de ramos, de menor a mayor precio (en dólares). Edita aquí nombres, textos y precios.
+ *  Para poner la foto de un modelo: guárdala en src/assets/ramos/ e impórtala arriba en `foto`.
+ *  Sin foto, la tarjeta muestra el isotipo sobre fondo vino. */
+export type Categoria = 'Rosas' | 'Girasoles' | 'Gerberas' | 'Lirios' | 'Mixto'
 export type Ramo = {
   id: string
   nombre: string
+  categoria: Categoria
   flores: string
   descripcion: string
   precio: number
-  foto: string
-  alt: string
+  foto?: string
+  alt?: string
 }
 
-export const RAMOS: Ramo[] = [
-  {
-    id: 'norm-rose',
-    nombre: 'Granate',
-    flores: '6 rosas',
+export const CATEGORIAS: Categoria[] = ['Rosas', 'Girasoles', 'Gerberas', 'Lirios', 'Mixto']
+
+const COLECCION: Ramo[] = [
+  { id: 'terciopelo', nombre: 'Terciopelo', categoria: 'Rosas', flores: '1 rosa', precio: 5,
+    descripcion: 'Bouquet de 1 rosa con follaje complementario, color a preferencia.' },
+  { id: 'dicha', nombre: 'Dicha', categoria: 'Gerberas', flores: '1 gerbera', precio: 8,
+    descripcion: 'Bouquet de 1 gerbera con follaje complementario, color a preferencia.' },
+  { id: 'sol-de-oro', nombre: 'Sol de Oro', categoria: 'Girasoles', flores: '1 girasol', precio: 8,
+    descripcion: 'Bouquet de 1 girasol con follaje complementario, color a preferencia.' },
+  { id: 'brindis', nombre: 'Brindis', categoria: 'Rosas', flores: '3 rosas', precio: 15,
+    descripcion: 'Bouquet de 3 rosas con follaje complementario, color a preferencia.' },
+  { id: 'granate', nombre: 'Granate', categoria: 'Rosas', flores: '6 rosas', precio: 20,
     descripcion: 'Ramillete floral de 6 rosas con follaje complementario, color a preferencia.',
-    precio: 20,
-    foto: normRose,
-    alt: 'Ramo Granate: seis rosas rojas con follaje, envueltas en papel negro con lazo rojo.',
-  },
-  {
-    id: 'medium-girasol',
-    nombre: 'Áurea',
-    flores: '5 girasoles',
+    foto: normRose, alt: 'Ramo Granate: seis rosas rojas con follaje, envueltas en papel negro con lazo rojo.' },
+  { id: 'trilogia-dorada', nombre: 'Trilogía Dorada', categoria: 'Girasoles', flores: '3 girasoles', precio: 25,
+    descripcion: 'Bouquet de 3 girasoles con follaje complementario, color a preferencia.' },
+  { id: 'flor-de-lis', nombre: 'Flor de Lis', categoria: 'Lirios', flores: '1 lirio', precio: 30,
+    descripcion: 'Bouquet de 1 lirio con follaje complementario, color a preferencia.' },
+  { id: 'marquesa', nombre: 'Marquesa', categoria: 'Rosas', flores: '12 rosas', precio: 40,
+    descripcion: 'Ramillete de 12 rosas con follaje complementario, color a preferencia.' },
+  { id: 'aurea', nombre: 'Áurea', categoria: 'Girasoles', flores: '5 girasoles', precio: 45,
     descripcion: 'Ramillete de 5 girasoles con follaje complementario, color a preferencia.',
-    precio: 45,
-    foto: mediumGirasol,
-    alt: 'Ramo Áurea: cinco girasoles con hypericum, en papel blanco con perlas.',
-  },
-  {
-    id: 'selen-rose',
-    nombre: 'Duquesa',
-    flores: '24 rosas',
+    foto: mediumGirasol, alt: 'Ramo Áurea: cinco girasoles con hypericum, en papel blanco con perlas.' },
+  { id: 'jubilo', nombre: 'Júbilo', categoria: 'Gerberas', flores: '5 gerberas', precio: 45,
+    descripcion: 'Ramillete de 5 gerberas con follaje complementario, color a preferencia.' },
+  { id: 'vendimia', nombre: 'Vendimia', categoria: 'Mixto', flores: '12 rosas + 3 girasoles', precio: 50,
+    descripcion: 'Bouquet de 12 rosas y 3 girasoles con follaje complementario, color a preferencia.' },
+  { id: 'duquesa', nombre: 'Duquesa', categoria: 'Rosas', flores: '24 rosas', precio: 60,
     descripcion: 'Ramillete de 24 rosas con follaje complementario, color a preferencia.',
-    precio: 60,
-    foto: selenRose,
-    alt: 'Ramo Duquesa: veinticuatro rosas fucsia con follaje, en papel negro con perlas.',
-  },
-  {
-    id: 'big-gerbera',
-    nombre: 'Gran Júbilo',
-    flores: '10 gerberas',
+    foto: selenRose, alt: 'Ramo Duquesa: veinticuatro rosas fucsia con follaje, en papel negro con perlas.' },
+  { id: 'gran-jubilo', nombre: 'Gran Júbilo', categoria: 'Gerberas', flores: '10 gerberas', precio: 80,
     descripcion: 'Ramillete de 10 gerberas con follaje complementario, color a preferencia.',
-    precio: 80,
-    foto: bigGerbera,
-    alt: 'Ramo Gran Júbilo: diez gerberas fucsia con nube y crisantemos, en papel de periódico.',
-  },
+    foto: bigGerbera, alt: 'Ramo Gran Júbilo: diez gerberas fucsia con nube y crisantemos, en papel de periódico.' },
+  { id: 'lis-imperial', nombre: 'Lis Imperial', categoria: 'Lirios', flores: '4 lirios', precio: 90,
+    descripcion: 'Bouquet de 4 lirios con follaje complementario, color a preferencia.' },
+  { id: 'majestad', nombre: 'Majestad', categoria: 'Rosas', flores: '50 rosas', precio: 110,
+    descripcion: 'Ramillete de 50 rosas con follaje complementario, color a preferencia.' },
 ]
+
+/** Siempre de menor a mayor precio, aunque se edite el orden de arriba. */
+export const RAMOS: Ramo[] = [...COLECCION].sort((a, b) => a.precio - b.precio)
 
 export const precio = (n: number) => `${n}$`
 

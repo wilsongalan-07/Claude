@@ -340,7 +340,7 @@ html.lenis, html.lenis body { height: auto; }
   background: #4d0a26;
   cursor: pointer;
 }
-.ik-card__art img {
+.ik-card__art > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -354,7 +354,8 @@ html.lenis, html.lenis body { height: auto; }
   background: linear-gradient(180deg, transparent 55%, rgba(31, 0, 12, 0.55));
   pointer-events: none;
 }
-.ik-card:hover .ik-card__art img { scale: 1.045; }
+.ik-card:hover .ik-card__art > img, .ik-card:hover .ik-ph img { scale: 1.045; }
+.ik-ph img { transition: scale 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .ik-card__art:focus-visible { outline: 1px solid var(--rs-cream); outline-offset: 3px; }
 .ik-card__price {
   position: absolute;
@@ -540,6 +541,42 @@ html.lenis, html.lenis body { height: auto; }
 .ik-fab:focus-visible { outline: 1px solid var(--rs-cream); outline-offset: 3px; }
 .ik-fab__dot { width: 8px; height: 8px; border-radius: 50%; background: #7a1838; box-shadow: 0 0 0 3px rgba(122, 24, 56, 0.25); }
 
+/* filtros + foto pendiente */
+.ik-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: calc(clamp(36px, 5vw, 64px) * -0.45); margin-bottom: clamp(24px, 3vw, 36px); }
+.ik-filtro {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--ik-line);
+  background: transparent;
+  color: var(--rs-cream);
+  font: 500 10.5px/1 var(--rs-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.ik-filtro:hover { border-color: var(--rs-cream); }
+.ik-filtro[aria-pressed='true'] { background: var(--rs-cream); border-color: var(--rs-cream); color: var(--ik-vino); }
+.ik-filtro:focus-visible { outline: 1px solid var(--rs-cream); outline-offset: 3px; }
+.ik-ph {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(90% 70% at 30% 20%, #8c2a47, #3d0019);
+}
+.ik-ph--girasoles { background: radial-gradient(90% 70% at 70% 20%, #9a4a3a, #3d0019); }
+.ik-ph--gerberas { background: radial-gradient(90% 70% at 40% 25%, #b0546c, #4d0a26); }
+.ik-ph--lirios { background: radial-gradient(90% 70% at 60% 25%, #7a4a5c, #1f000c); }
+.ik-ph--mixto { background: radial-gradient(90% 70% at 50% 20%, #7a1838, #2a0011); }
+.ik-ph img { width: 46%; height: auto; opacity: 0.9; }
+.ik-ph__n { font: italic 400 clamp(20px, 1.8vw, 26px)/1 var(--rs-serif); color: var(--rs-cream); }
+.ik-ficha .ik-ph { display: grid; min-height: 100%; }
+
 /* ------------------------------------------------------ ficha del ramo */
 .ik-ficha {
   width: min(880px, calc(100vw - 32px));
@@ -636,6 +673,8 @@ html.lenis, html.lenis body { height: auto; }
   .ik-ficha[open] { animation-name: ik-sheet-in; }
   .ik-ficha__in { grid-template-columns: minmax(0, 1fr); }
   .ik-ficha__img { aspect-ratio: 16 / 11; height: auto; max-height: 38dvh; }
+  .ik-ficha .ik-ph { min-height: 0; height: 30dvh; }
+  .ik-ficha .ik-ph img { width: 110px; }
   .ik-ficha__body { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
 @keyframes ik-sheet-in { from { transform: translateY(100%); } }
