@@ -128,7 +128,7 @@ function Pagos() {
       'Hola Ikorart, quiero confirmar mi pedido.',
       nombre && `Nombre: ${nombre.trim()}`,
       `Arreglo: ${arreglo}`,
-      fecha && `Fecha de entrega: ${fecha}`,
+      fecha && `Fecha de entrega: ${fecha.split('-').reverse().join('/')}`,
       `Método de pago: ${actual.nombre} (${actual.moneda})`,
       referencia && `Referencia / comprobante: ${referencia.trim()}`,
       'Adjunto la captura del pago.',
