@@ -159,8 +159,7 @@ export default function IkorartHero({ reduced }: { reduced: boolean }) {
     const ctx = gsap.context(() => {
       if (!reduced) {
         gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.2 })
-          .from('.rs-corner', { opacity: 0, scale: 0.6, duration: 1.6, stagger: 0.12 })
-          .from('.rs-head .li', { yPercent: 110, duration: 1.6, stagger: 0.1 }, 0.3)
+          .from('.rs-head .li', { yPercent: 110, duration: 1.6, stagger: 0.1 }, 0.1)
           .from('.rs-kicker, .ik-cta, .rs-count__n, .rs-form, .rs-hint__in', { opacity: 0, y: 10, duration: 1.2, stagger: 0.08 }, 0.8)
       }
 
@@ -203,7 +202,8 @@ export default function IkorartHero({ reduced }: { reduced: boolean }) {
     const text = draft.trim()
     const flower = flowerRef.current
     const stage = stageRef.current
-    if (!text || !flower || !stage) return
+    if (!text) { inputRef.current?.focus(); return }
+    if (!flower || !stage) return
     const ir = inputRef.current?.getBoundingClientRect()
     const sr = stage.getBoundingClientRect()
     flower.plant(text, ir ? { x: ir.left - sr.left + 40, y: ir.top - sr.top } : { x: sr.width / 2, y: sr.height })
@@ -232,10 +232,6 @@ export default function IkorartHero({ reduced }: { reduced: boolean }) {
         <canvas ref={canvasRef} className="rs-canvas" aria-hidden="true" />
         <div className="rs-grain" aria-hidden="true" />
 
-        <span className="rs-corner rs-corner--tl" aria-hidden="true">A</span>
-        <span className="rs-corner rs-corner--tr" aria-hidden="true">M</span>
-        <span className="rs-corner rs-corner--bl" aria-hidden="true">O</span>
-        <span className="rs-corner rs-corner--br" aria-hidden="true">R</span>
 
         <div className="rs-kicker">
           <img src={logoCrema} alt={`${MARCA.nombre} — ${MARCA.lema}`} width={1200} height={379} />
@@ -287,8 +283,8 @@ export default function IkorartHero({ reduced }: { reduced: boolean }) {
                 onChange={(e) => setDraft(e.target.value)}
                 disabled={status !== 'ready'}
               />
-              <button type="submit" disabled={!draft.trim() || status !== 'ready'} aria-label="Sembrar dedicatoria">
-                Sembrar <span aria-hidden="true">↵</span>
+              <button type="submit" className={draft.trim() ? 'is-ready' : ''} disabled={status !== 'ready'} aria-label="Sembrar dedicatoria">
+                Sembrar <span aria-hidden="true">✿</span>
               </button>
             </div>
           </form>
