@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import IkorartHero from './IkorartHero'
 import { CATEGORIAS, MARCA, PAGOS, RAMOS, SERVICIOS, igLink, precio, waLink, type Categoria, type MetodoPago, type Ramo } from './ikorart.config'
+import { TasaProvider, aBs, fechaTasa, formatoBs, formatoNum, formatoTasa, useTasa } from './tasa'
 import isotipoCrema from './assets/isotipo-crema.png'
 import logoCrema from './assets/logo-crema.png'
 
@@ -57,6 +58,61 @@ function abrirWhatsApp(texto: string) {
   if (!w) window.location.href = url
 }
 
+/** Equivalente en bolívares a tasa euro BCV; no muestra nada mientras no haya tasa. */
+function EnBs({ usd, className, conFecha }: { usd: number; className?: string; conFecha?: boolean }) {
+  const { tasa } = useTasa()
+  if (!tasa) return null
+  return (
+    <p className={className}>
+      ≈ {formatoBs(aBs(usd, tasa))}
+      {conFecha && <span> · tasa euro BCV {fechaTasa(tasa)}</span>}
+    </p>
+  )
+}
+
+/* -------------------------------------------------------- calculadora */
+const leerNumero = (v: string) => {
+  const n = Number(v.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'))
+  return Number.isFinite(n) && n >= 0 ? n : NaN
+}
+
+function Calculadora() {
+  const { tasa, cargando } = useTasa()
+  const [usd, setUsd] = useState('20')
+  const [bs, setBs] = useState('')
+  const [origen, setOrigen] = useState<'usd' | 'bs'>('usd')
+  const nUsd = leerNumero(usd)
+  const nBs = leerNumero(bs)
+  const valUsd = origen === 'usd' ? usd : tasa && !Number.isNaN(nBs) ? formatoNum(nBs / tasa.valor) : ''
+  const valBs = origen === 'bs' ? bs : tasa && !Number.isNaN(nUsd) ? formatoNum(aBs(nUsd, tasa)) : ''
+  return (
+    <div className="ik-calc" aria-labelledby="calc-t">
+      <div className="ik-calc__head">
+        <h3 id="calc-t">Calculadora en bolívares</h3>
+        <p className="ik-calc__tasa" aria-live="polite">
+          {tasa ? (
+            <>Tasa euro BCV: <strong>{formatoTasa(tasa)}</strong> · {fechaTasa(tasa)}{tasa.guardada && ' (última guardada)'}</>
+          ) : cargando ? 'Consultando la tasa euro del BCV…' : 'No pudimos consultar la tasa ahora. Te la confirmamos por WhatsApp.'}
+        </p>
+      </div>
+      <div className="ik-calc__row">
+        <label>
+          <span>Dólares ($)</span>
+          <input inputMode="decimal" value={valUsd} placeholder="0" disabled={!tasa}
+            onChange={(e) => { setOrigen('usd'); setUsd(e.target.value) }} />
+        </label>
+        <span className="ik-calc__eq" aria-hidden="true">=</span>
+        <label>
+          <span>Bolívares (Bs)</span>
+          <input inputMode="decimal" value={valBs} placeholder="0" disabled={!tasa}
+            onChange={(e) => { setOrigen('bs'); setBs(e.target.value) }} />
+        </label>
+      </div>
+      <p className="ik-calc__note">Monto referencial: precio en $ × tasa euro del BCV. Te confirmamos el monto exacto antes de pagar.</p>
+    </div>
+  )
+}
+
 /** Foto del ramo; sin foto, el isotipo sobre vino con la cantidad de flores. */
 function FotoRamo({ r, className, eager }: { r: Ramo; className?: string; eager?: boolean }) {
   if (r.foto) {
@@ -101,6 +157,7 @@ function Arreglos({ onPedir }: { onPedir: (r: Ramo) => void }) {
             <p className="ik-card__k">{r.flores}</p>
             <h3>{r.nombre}</h3>
             <p>{r.descripcion}</p>
+            <EnBs usd={r.precio} className="ik-card__bs" />
             <button type="button" className="ik-btn ik-btn--line" onClick={() => onPedir(r)}>
               Pedir este ramo <Flecha />
             </button>
@@ -130,6 +187,7 @@ function Arreglos({ onPedir }: { onPedir: (r: Ramo) => void }) {
 
 /* ------------------------------------------------------- ficha del ramo */
 function FichaRamo({ ramo, onClose }: { ramo: Ramo | null; onClose: () => void }) {
+  const { tasa } = useTasa()
   const ref = useRef<HTMLDialogElement>(null)
   const [fecha, setFecha] = useState('')
   const [color, setColor] = useState('')
@@ -154,6 +212,7 @@ function FichaRamo({ ramo, onClose }: { ramo: Ramo | null; onClose: () => void }
     const lineas = [
       `Hola Ikorart, quiero pedir el ramo *${shown.nombre}* (${precio(shown.precio)}).`,
       shown.descripcion,
+      tasa && `Equivalente: ${formatoBs(aBs(shown.precio, tasa))} (tasa euro BCV del ${fechaTasa(tasa)}).`,
       fecha
         ? `¿Tienen disponibilidad para el ${fechaLarga(fecha)}?`
         : '¿Tienen disponibilidad? Quisiera coordinar la fecha de entrega.',
@@ -181,6 +240,7 @@ function FichaRamo({ ramo, onClose }: { ramo: Ramo | null; onClose: () => void }
             <h3 id="ficha-t">{shown.nombre}</h3>
             <p className="ik-ficha__desc">{shown.descripcion}</p>
             <p className="ik-ficha__price">{precio(shown.precio)}</p>
+            <EnBs usd={shown.precio} className="ik-ficha__bs" conFecha />
             <div className="ik-ficha__fields">
               <label>
                 <span>Fecha de entrega <i>(opcional)</i></span>
@@ -228,6 +288,7 @@ function DatoPago({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 }
 
 function Pagos({ ramo }: { ramo: Ramo | null }) {
+  const { tasa } = useTasa()
   const [metodo, setMetodo] = useState<MetodoPago['id']>('binance')
   const [nombre, setNombre] = useState('')
   const [arreglo, setArreglo] = useState<string>(RAMOS.find((r) => r.foto)?.nombre ?? RAMOS[0].nombre)
@@ -259,6 +320,8 @@ function Pagos({ ramo }: { ramo: Ramo | null }) {
       `Arreglo: ${arreglo}${elegido ? ` (${precio(elegido.precio)})` : ''}`,
       fecha && `Fecha de entrega: ${fechaLarga(fecha)}`,
       `Método de pago: ${actual.nombre} (${actual.moneda})`,
+      actual.id === 'bolivares' && elegido && tasa &&
+        `Monto en bolívares: ${formatoBs(aBs(elegido.precio, tasa))} (tasa euro BCV del ${fechaTasa(tasa)}: ${formatoTasa(tasa)} por €)`,
       referencia && `Referencia / comprobante: ${referencia.trim()}`,
       'Adjunto la captura del pago.',
     ].filter(Boolean)
@@ -307,6 +370,7 @@ function Pagos({ ramo }: { ramo: Ramo | null }) {
               {actual.pasos.map((s) => <li key={s}>{s}</li>)}
             </ol>
           </div>
+          <Calculadora />
         </div>
 
         <form className="ik-order" onSubmit={enviar}>
@@ -338,7 +402,10 @@ function Pagos({ ramo }: { ramo: Ramo | null }) {
             <span>Referencia del pago <i>(opcional)</i></span>
             <input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="ej. 004512" maxLength={60} />
           </label>
-          <p className="ik-order__method">Pagas con <strong>{actual.nombre}</strong></p>
+          <p className="ik-order__method">
+            Pagas con <strong>{actual.nombre}</strong>
+            {elegido && <> · {precio(elegido.precio)}{tasa && <> ≈ {formatoBs(aBs(elegido.precio, tasa))}</>}</>}
+          </p>
           <button type="submit" className="ik-btn ik-btn--solid ik-btn--wide">
             Enviar comprobante por WhatsApp <Flecha />
           </button>
@@ -420,6 +487,7 @@ export default function App() {
   }, [])
 
   return (
+    <TasaProvider>
     <main className="rs-root" style={{ ['--rs-grain' as string]: grain }}>
       <IkorartHero reduced={reduced} />
       <Arreglos onPedir={abrirFicha} />
@@ -438,5 +506,6 @@ export default function App() {
       </a>
       <FichaRamo ramo={ficha} onClose={() => setFicha(null)} />
     </main>
+    </TasaProvider>
   )
 }
