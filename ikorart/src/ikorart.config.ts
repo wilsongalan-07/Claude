@@ -1,7 +1,7 @@
 /**
  * Datos de Ikorart — Estudio Floral.
- * Completa los campos vacíos ('') de PAGOS con tus datos reales: mientras estén vacíos,
- * la página muestra "Por completar" y desactiva el botón de copiar.
+ * Para cambiar un dato de pago, edita su valor en PAGOS. Un valor vacío ('') se muestra
+ * como "Por completar" y desactiva el botón de copiar.
  */
 
 export const MARCA = {
@@ -36,8 +36,8 @@ export const PAGOS: MetodoPago[] = [
     moneda: 'USDT',
     resumen: 'Paga en USDT desde tu app de Binance con Binance Pay.',
     datos: [
-      { etiqueta: 'Binance Pay ID', valor: '' },
-      { etiqueta: 'Correo o usuario', valor: '' },
+      { etiqueta: 'Binance Pay ID', valor: '1154239491' },
+      { etiqueta: 'Usuario', valor: 'Ikorart - Estudio Floral' },
     ],
     pasos: [
       'Abre Binance y entra en Pay → Enviar.',
@@ -49,16 +49,16 @@ export const PAGOS: MetodoPago[] = [
     id: 'bolivares',
     nombre: 'Bolívares',
     moneda: 'Bs.',
-    resumen: 'Pago Móvil o transferencia bancaria. Te confirmamos el monto en bolívares antes de pagar.',
+    resumen: 'Pago Móvil al Banco de Venezuela. Te confirmamos el monto en bolívares antes de pagar.',
     datos: [
-      { etiqueta: 'Banco', valor: '' },
-      { etiqueta: 'Teléfono (Pago Móvil)', valor: '' },
-      { etiqueta: 'Cédula o RIF', valor: '' },
-      { etiqueta: 'Titular', valor: '' },
+      { etiqueta: 'Banco', valor: 'Banco de Venezuela (0102)' },
+      { etiqueta: 'Teléfono (Pago Móvil)', valor: '04226435674' },
+      { etiqueta: 'Cédula', valor: '32685282' },
+      { etiqueta: 'Titular', valor: 'Wilson Galan' },
     ],
     pasos: [
       'Escríbenos para confirmar el monto en bolívares.',
-      'Haz el Pago Móvil o la transferencia con estos datos.',
+      'Haz el Pago Móvil con estos datos.',
       'Envíanos el número de referencia por WhatsApp.',
     ],
   },
@@ -68,8 +68,8 @@ export const PAGOS: MetodoPago[] = [
     moneda: 'USD',
     resumen: 'Transfiere en dólares desde tu banco en EE. UU. con Zelle.',
     datos: [
-      { etiqueta: 'Correo Zelle', valor: '' },
-      { etiqueta: 'Titular', valor: '' },
+      { etiqueta: 'Correo Zelle', valor: 'ikorart@outlook.com' },
+      { etiqueta: 'Titular', valor: 'Ikorart' },
     ],
     pasos: [
       'En tu banco, elige Zelle y agrega nuestro correo.',
