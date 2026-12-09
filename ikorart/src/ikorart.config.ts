@@ -82,14 +82,14 @@ export const PAGOS: MetodoPago[] = [
     id: 'zelle',
     nombre: 'Zelle',
     moneda: 'USD',
-    resumen: 'Transfiere en dólares desde tu banco en EE. UU. con nuestro Zelle Tag.',
+    resumen: 'Transfiere en dólares desde tu banco en EE. UU. con Zelle.',
     datos: [
       { etiqueta: 'Zelle Tag', valor: 'Ikorart' },
-      { etiqueta: 'Titular', valor: 'Christian Sinosky (DBA Ikorart)' },
+      { etiqueta: 'Titular', valor: 'Christian Sinosky (Ikorart)' },
     ],
     pasos: [
-      'En tu banco, entra en Zelle y busca nuestro Zelle Tag: Ikorart.',
-      'Verás la cuenta a nombre de Christian Sinosky, que opera como Ikorart. Envía el monto acordado.',
+      'En tu banco, elige Zelle y agrega nuestro Zelle Tag.',
+      'Verifica que el titular coincida y envía el monto.',
       'Envíanos el comprobante por WhatsApp.',
     ],
   },
