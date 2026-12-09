@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const OUT = path.join(__dirname, 'raw');
-const W = 1280, H = 720;
+const S = 1.5, W = 1920, H = 1080;
 
 const OVERLAY = `
 (() => {
@@ -70,15 +70,20 @@ const OVERLAY = `
     recordVideo: { dir: OUT, size: { width: W, height: H } },
   });
   const t0 = Date.now();
+  const events = [];
+  const ev = (type, data = {}) => events.push([type, (Date.now() - t0) / 1000, data]);
   const page = await ctx.newPage();
   const wait = (ms) => page.waitForTimeout(ms);
-  const cap = (k, t) => page.evaluate(([k, t]) => window.__cap(k, t), [k, t]);
-  const card = (html, cls) => page.evaluate(([h, c]) => window.__card(h, c), [html, cls]);
+  const cap = async (k, t) => { ev('cap', { k, t }); };
+  const card = (html, cls) => { ev(html ? 'card' : 'uncard'); return page.evaluate(([h, c]) => window.__card(h, c), [html, cls]); };
+  const zoom = (x, y, s) => ev('zoom', { x, y, s });
+  const zoomOn = async (sel, s) => { const b = await page.locator(sel).first().boundingBox(); zoom(b.x + b.width / 2, b.y + b.height / 2, s); };
+  const type = async (text, delay) => { for (const ch of text) { await page.keyboard.type(ch); ev('key'); await wait(delay); } };
   let mx = W / 2, my = H / 2;
   const move = async (x, y, ms = 700) => { const steps = Math.max(6, Math.round(ms / 45)); await page.mouse.move(x, y, { steps }); mx = x; my = y; };
   const moveTo = async (sel, ms) => { const b = await page.locator(sel).first().boundingBox(); await move(b.x + b.width / 2, b.y + b.height / 2, ms); return b; };
-  const click = async (sel, ms = 700) => { await moveTo(sel, ms); await wait(180); await page.mouse.down(); await wait(110); await page.mouse.up(); };
-  const scrollBy = async (px, ms) => { const n = Math.max(1, Math.round(ms / 90)); for (let i = 0; i < n; i++) { await page.mouse.wheel(0, px / n); await wait(60); } };
+  const click = async (sel, ms = 700) => { await moveTo(sel, ms); await wait(180); ev('click'); await page.mouse.down(); await wait(110); await page.mouse.up(); };
+  const scrollBy = async (px, ms) => { ev('whoosh'); const n = Math.max(1, Math.round(ms / 90)); for (let i = 0; i < n; i++) { await page.mouse.wheel(0, px / n); await wait(60); } };
   const scrollToSel = async (sel, ms, offset = 0) => {
     const d = await page.evaluate(([s, o]) => document.querySelector(s).getBoundingClientRect().top - o, [sel, offset]);
     await scrollBy(d, ms); await wait(900);
@@ -86,7 +91,7 @@ const OVERLAY = `
 
   await page.goto('http://localhost:4180/', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(OVERLAY);
+  await page.evaluate(OVERLAY.replace(/(\d+(?:\.\d+)?)px/g, (m, n) => (n * S) + 'px'));
   const tStart = (Date.now() - t0) / 1000;
   const marks = [];
   const mark = (n) => marks.push([n, (Date.now() - t0) / 1000]);
@@ -101,25 +106,29 @@ const OVERLAY = `
   mark('cursor')
   // 2. the flower reacts to the cursor
   await cap('Interactiva', 'Una flor hecha de palabras de amor. Reacciona al pasar el cursor.');
-  await move(690, 520, 900); await move(760, 360, 900); await move(820, 300, 700); await move(700, 260, 800);
-  await page.mouse.down(); await wait(100); await page.mouse.up(); await wait(1300);
+  await move(690 * S, 520 * S, 900); await move(760 * S, 360 * S, 900); await move(820 * S, 300 * S, 700); await move(700 * S, 260 * S, 800);
+  ev('click'); await page.mouse.down(); await wait(100); await page.mouse.up(); await wait(1300);
 
   mark('plant')
   // 3. plant a dedication
+  await zoomOn('.rs-form', 1.75);
   await cap('Siembra una dedicatoria', 'Escribe una frase y florece en rosa dentro de la flor.');
   await click('#rs-memory');
-  await page.keyboard.type('te quiero bonito', { delay: 95 });
+  await type('te quiero bonito', 95);
   await wait(400);
   await click('.rs-form button', 600);
-  await move(760, 330, 1200);
+  zoom(700 * S, 330 * S, 1.25);
+  await move(760 * S, 330 * S, 1200);
   await wait(2200);
 
   mark('cta')
   // 4. hero CTA buttons
+  await zoomOn('.ik-cta', 1.8);
   await cap('Botones de acción', 'Pide por WhatsApp o mira los arreglos con un toque.');
   await moveTo('.ik-btn--solid', 900); await wait(900);
   await moveTo('.ik-cta .ik-btn:not(.ik-btn--solid)', 600); await wait(1000);
-  await move(1100, 420, 700);
+  zoom(640 * S, 360 * S, 1);
+  await move(1100 * S, 420 * S, 700);
 
   mark('scroll1')
   // 5. scroll story: bloom → scatter → isotipo
@@ -128,15 +137,18 @@ const OVERLAY = `
   await scrollBy(heroScroll * 0.42, 3600);
   await wait(3200);
   mark('scroll2')
+  zoom(720 * S, 380 * S, 1.12);
   await cap('Desliza', '…y se juntan para formar el isotipo de Ikorart.');
   await scrollBy(heroScroll * 0.58 + 4, 4200);
   await wait(2400);
 
   mark('arreglos')
+  zoom(640 * S, 360 * S, 1);
   // 6. arrangements
   await cap('Arreglos', 'Ramos, cajas, bodas y fechas especiales. Cada uno se pide por WhatsApp.');
   await scrollToSel('#arreglos', 1800, -10);
-  await scrollBy(330, 1300);
+  await scrollBy(330 * S, 1300);
+  zoom(640 * S, 470 * S, 1.25);
   await moveTo('.ik-card--a .ik-btn', 900); await wait(700);
   await moveTo('.ik-card--b .ik-btn', 600); await wait(600);
   await moveTo('.ik-card--c .ik-btn', 600); await wait(600);
@@ -145,8 +157,11 @@ const OVERLAY = `
   mark('pagos')
   // 7. payments
   await cap('Pagos', 'Paga como prefieras: Binance Pay, bolívares o Zelle.');
+  zoom(640 * S, 360 * S, 1);
   await scrollToSel('#pagos', 1800, -10);
-  await scrollBy(320, 1200);
+  await scrollBy(320 * S, 1200);
+  await wait(1100);
+  await zoomOn('.ik-pay__methods', 1.45);
   await click('#tab-binance', 600); await wait(1300);
   await click('#tab-bolivares', 500); await wait(1500);
   await click('#tab-zelle', 500); await wait(1100);
@@ -154,11 +169,14 @@ const OVERLAY = `
   mark('copy')
   // 8. Zelle step 1: copy the email
   await cap('Pago con Zelle · Paso 1', 'Copia el correo Zelle: ikorart@outlook.com');
+  await zoomOn('.ik-dato:first-child', 2.1);
   await click('.ik-dato:first-child .ik-copy', 800);
+  ev('chime');
   await wait(2200);
 
   mark('banco')
   // 9. Zelle step 2: pay in the bank app (explained, not shown)
+  zoom(640 * S, 360 * S, 1.12);
   await cap(null, null);
   await card(`
     <div class="k">Pago con Zelle · Paso 2</div>
@@ -176,11 +194,11 @@ const OVERLAY = `
   mark('form')
   // 10. Zelle step 3: fill in the order
   await cap('Pago con Zelle · Paso 3', 'Completa tu pedido con la referencia del pago.');
-  await scrollBy(120, 600);
-  await wait(900);
+  await wait(300);
+  await zoomOn('.ik-order', 1.6);
   await click('.ik-order input[autocomplete="name"]', 700);
   await page.locator('.ik-order input[autocomplete="name"]').focus();
-  await page.keyboard.type('Andrea Morales', { delay: 85 });
+  await type('Andrea Morales', 85);
   await moveTo('.ik-order select', 600);
   await page.selectOption('.ik-order select', 'Ramos');
   await wait(500);
@@ -190,18 +208,22 @@ const OVERLAY = `
   await wait(500);
   await click('.ik-order label:nth-of-type(4) input', 600);
   await page.locator('.ik-order label:nth-of-type(4) input').focus();
-  await page.keyboard.type('ZL 7731 0925', { delay: 85 });
+  await type('ZL 7731 0925', 85);
   await wait(700);
 
   mark('enviar')
   // 11. send to WhatsApp
   await cap('Pago con Zelle · Paso 4', 'Envía el comprobante por WhatsApp con un toque.');
+  await zoomOn('.ik-order button[type="submit"]', 2);
+  await wait(500);
   await click('.ik-order button[type="submit"]', 900);
+  ev('chime');
   await wait(500);
   const wa = await page.evaluate(() => window.__wa || '');
   const msg = decodeURIComponent((wa.split('text=')[1] || ''));
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   await cap(null, null);
+  zoom(640 * S, 360 * S, 1.3);
   await card(`
     <div class="k">Se abre WhatsApp</div>
     <h3>Tu mensaje, listo para enviar</h3>
@@ -214,6 +236,7 @@ const OVERLAY = `
 
   mark('fin')
   // 12. end card
+  zoom(640 * S, 360 * S, 1);
   const logo = await page.evaluate(() => document.querySelector('.rs-kicker img').src);
   await card(`
     <img src="${logo}" alt="">
@@ -226,6 +249,6 @@ const OVERLAY = `
   const video = page.video();
   await ctx.close();
   const file = await video.path();
-  console.log(JSON.stringify({ file, tStart, total, wa, marks }));
+  console.log(JSON.stringify({ file, tStart, total, wa, marks, events }));
   await browser.close();
 })();
