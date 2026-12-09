@@ -4,6 +4,12 @@
  * como "Por completar" y desactiva el botón de copiar.
  */
 
+import normRose from './assets/ramos/norm-rose.webp'
+import selenRose from './assets/ramos/selen-rose.webp'
+import bigGerbera from './assets/ramos/big-gerbera.webp'
+import mediumGirasol from './assets/ramos/medium-girasol.webp'
+
+
 export const MARCA = {
   nombre: 'Ikorart',
   lema: 'Estudio Floral',
@@ -79,25 +85,57 @@ export const PAGOS: MetodoPago[] = [
   },
 ]
 
-export const ARREGLOS = [
+/** Colección de ramos. Precio en dólares; edita aquí nombres, textos y precios. */
+export type Ramo = {
+  id: string
+  nombre: string
+  flores: string
+  descripcion: string
+  precio: number
+  foto: string
+  alt: string
+}
+
+export const RAMOS: Ramo[] = [
   {
-    nombre: 'Ramos',
-    texto: 'Rosas, tulipanes o flores de temporada, armadas y envueltas a mano.',
-    tono: 'a',
+    id: 'norm-rose',
+    nombre: 'Norm Rose',
+    flores: '6 rosas',
+    descripcion: 'Ramillete floral de 6 rosas con follaje complementario, color a preferencia.',
+    precio: 20,
+    foto: normRose,
+    alt: 'Ramo Norm Rose: seis rosas rojas con follaje, envueltas en papel negro con lazo rojo.',
   },
   {
-    nombre: 'Arreglos en caja',
-    texto: 'Flores frescas en una caja lista para sorprender en la puerta de alguien.',
-    tono: 'b',
+    id: 'medium-girasol',
+    nombre: 'Médium Girasol',
+    flores: '5 girasoles',
+    descripcion: 'Ramillete de 5 girasoles con follaje complementario, color a preferencia.',
+    precio: 45,
+    foto: mediumGirasol,
+    alt: 'Ramo Médium Girasol: cinco girasoles con hypericum, en papel blanco con perlas.',
   },
   {
-    nombre: 'Bodas y eventos',
-    texto: 'Ramo de novia, centros de mesa y decoración floral para tu día.',
-    tono: 'c',
+    id: 'selen-rose',
+    nombre: 'Selen Rose',
+    flores: '24 rosas',
+    descripcion: 'Ramillete de 24 rosas con follaje complementario, color a preferencia.',
+    precio: 60,
+    foto: selenRose,
+    alt: 'Ramo Selen Rose: veinticuatro rosas fucsia con follaje, en papel negro con perlas.',
   },
   {
-    nombre: 'Fechas especiales',
-    texto: 'Cumpleaños, aniversarios y “lo siento”: flores con tu dedicatoria.',
-    tono: 'd',
+    id: 'big-gerbera',
+    nombre: 'Big Gerbera',
+    flores: '10 gerberas',
+    descripcion: 'Ramillete de 10 gerberas con follaje complementario, color a preferencia.',
+    precio: 80,
+    foto: bigGerbera,
+    alt: 'Ramo Big Gerbera: diez gerberas fucsia con nube y crisantemos, en papel de periódico.',
   },
-] as const
+]
+
+export const precio = (n: number) => `${n}$`
+
+/** Otros servicios que se cotizan por WhatsApp. */
+export const SERVICIOS = ['Arreglos en caja', 'Bodas y eventos', 'Fechas especiales'] as const

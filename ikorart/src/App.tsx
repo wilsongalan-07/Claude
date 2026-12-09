@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import IkorartHero from './IkorartHero'
-import { ARREGLOS, MARCA, PAGOS, igLink, waLink, type MetodoPago } from './ikorart.config'
+import { MARCA, PAGOS, RAMOS, SERVICIOS, igLink, precio, waLink, type MetodoPago, type Ramo } from './ikorart.config'
 import isotipoCrema from './assets/isotipo-crema.png'
 import logoCrema from './assets/logo-crema.png'
 
@@ -43,39 +43,140 @@ function makeGrain(): string {
 
 const Flecha = ({ c = '↗' }: { c?: string }) => <span aria-hidden="true">{c}</span>
 
+/** Fecha local de hoy en formato yyyy-mm-dd (mínimo para los selectores de fecha). */
+const hoyISO = () => {
+  const d = new Date()
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}
+const fechaLarga = (iso: string) => iso.split('-').reverse().join('/')
+
+/** Abre WhatsApp en una pestaña nueva; si el navegador la bloquea, navega en la misma. */
+function abrirWhatsApp(texto: string) {
+  const url = waLink(texto)
+  const w = window.open(url, '_blank', 'noopener')
+  if (!w) window.location.href = url
+}
+
 /* ------------------------------------------------------------- arreglos */
-function Arreglos() {
+function Arreglos({ onPedir }: { onPedir: (r: Ramo) => void }) {
   return (
     <section id="arreglos" className="ik-band" aria-labelledby="arreglos-t">
       <header className="ik-sec-head">
-        <p className="ik-label">Arreglos</p>
+        <p className="ik-label">Colección</p>
         <h2 id="arreglos-t">Hechos a mano, <em>para decirlo todo.</em></h2>
         <p className="ik-lead">
-          Cada arreglo se arma a mano, con flores frescas y tu dedicatoria. Elige un estilo y
-          lo conversamos por WhatsApp: colores, tamaño, fecha y lugar de entrega.
+          Cada ramo se arma a mano con flores frescas y follaje complementario, en el color que
+          prefieras. Elige tu modelo y te confirmamos la disponibilidad por WhatsApp.
         </p>
       </header>
       <ul className="ik-cards">
-        {ARREGLOS.map((a, i) => (
-          <li key={a.nombre} className={`ik-card ik-card--${a.tono}`}>
-            <div className="ik-card__art" aria-hidden="true">
-              <img src={isotipoCrema} alt="" style={{ rotate: `${i * 36}deg` }} />
-            </div>
-            <h3>{a.nombre}</h3>
-            <p>{a.texto}</p>
-            <a className="ik-btn ik-btn--line" href={waLink(`Hola Ikorart, quiero pedir: ${a.nombre}.`)} target="_blank" rel="noopener">
-              Pedir este arreglo <Flecha />
-            </a>
+        {RAMOS.map((r) => (
+          <li key={r.id} className="ik-card">
+            <button type="button" className="ik-card__art" onClick={() => onPedir(r)} aria-label={`Ver ${r.nombre}`}>
+              <img src={r.foto} alt={r.alt} width={800} height={1000} loading="lazy" decoding="async" />
+              <span className="ik-card__price">{precio(r.precio)}</span>
+            </button>
+            <p className="ik-card__k">{r.flores}</p>
+            <h3>{r.nombre}</h3>
+            <p>{r.descripcion}</p>
+            <button type="button" className="ik-btn ik-btn--line" onClick={() => onPedir(r)}>
+              Pedir este ramo <Flecha />
+            </button>
           </li>
         ))}
       </ul>
-      <p className="ik-note">
-        ¿Tienes otra idea en mente?{' '}
-        <a href={waLink('Hola Ikorart, quiero un arreglo personalizado.')} target="_blank" rel="noopener">
-          Cuéntanosla y la armamos contigo <Flecha />
-        </a>
-      </p>
+      <div className="ik-extra">
+        <p className="ik-note">También armamos, por encargo:</p>
+        <ul className="ik-chips">
+          {SERVICIOS.map((sv) => (
+            <li key={sv}>
+              <a className="ik-btn" href={waLink(`Hola Ikorart, quiero cotizar: ${sv}.`)} target="_blank" rel="noopener">
+                {sv} <Flecha />
+              </a>
+            </li>
+          ))}
+          <li>
+            <a className="ik-btn" href={waLink('Hola Ikorart, quiero un arreglo personalizado.')} target="_blank" rel="noopener">
+              Personalizado <Flecha />
+            </a>
+          </li>
+        </ul>
+      </div>
     </section>
+  )
+}
+
+/* ------------------------------------------------------- ficha del ramo */
+function FichaRamo({ ramo, onClose }: { ramo: Ramo | null; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [fecha, setFecha] = useState('')
+  const [color, setColor] = useState('')
+  const [shown, setShown] = useState<Ramo | null>(ramo)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (ramo) {
+      setShown(ramo)
+      setFecha('')
+      setColor('')
+      if (!d.open) d.showModal()
+    } else if (d.open) {
+      d.close()
+    }
+  }, [ramo])
+
+  const pedir = (e: FormEvent) => {
+    e.preventDefault()
+    if (!shown) return
+    const lineas = [
+      `Hola Ikorart, quiero pedir el ramo *${shown.nombre}* (${precio(shown.precio)}).`,
+      shown.descripcion,
+      fecha
+        ? `¿Tienen disponibilidad para el ${fechaLarga(fecha)}?`
+        : '¿Tienen disponibilidad? Quisiera coordinar la fecha de entrega.',
+      color.trim() && `Color de preferencia: ${color.trim()}`,
+    ].filter(Boolean)
+    abrirWhatsApp(lineas.join('\n'))
+    onClose()
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="ik-ficha"
+      aria-labelledby="ficha-t"
+      onClose={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      data-lenis-prevent
+    >
+      {shown && (
+        <form className="ik-ficha__in" onSubmit={pedir}>
+          <img className="ik-ficha__img" src={shown.foto} alt={shown.alt} width={800} height={1000} />
+          <div className="ik-ficha__body">
+            <button type="button" className="ik-ficha__x" onClick={onClose} aria-label="Cerrar">×</button>
+            <p className="ik-label">{shown.flores}</p>
+            <h3 id="ficha-t">{shown.nombre}</h3>
+            <p className="ik-ficha__desc">{shown.descripcion}</p>
+            <p className="ik-ficha__price">{precio(shown.precio)}</p>
+            <div className="ik-ficha__fields">
+              <label>
+                <span>Fecha de entrega <i>(opcional)</i></span>
+                <input type="date" value={fecha} min={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
+              </label>
+              <label>
+                <span>Color de preferencia <i>(opcional)</i></span>
+                <input value={color} onChange={(e) => setColor(e.target.value)} placeholder="ej. rojo" maxLength={40} />
+              </label>
+            </div>
+            <button type="submit" className="ik-btn ik-btn--solid ik-btn--wide">
+              Pedir ahora por WhatsApp <Flecha />
+            </button>
+            <p className="ik-ficha__hint">Te confirmamos disponibilidad y forma de pago por WhatsApp.</p>
+          </div>
+        </form>
+      )}
+    </dialog>
   )
 }
 
@@ -104,14 +205,20 @@ function DatoPago({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   )
 }
 
-function Pagos() {
+function Pagos({ ramo }: { ramo: Ramo | null }) {
   const [metodo, setMetodo] = useState<MetodoPago['id']>('binance')
   const [nombre, setNombre] = useState('')
-  const [arreglo, setArreglo] = useState<string>(ARREGLOS[0].nombre)
+  const [arreglo, setArreglo] = useState<string>(RAMOS[0].nombre)
   const [fecha, setFecha] = useState('')
   const [referencia, setReferencia] = useState('')
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const actual = PAGOS.find((p) => p.id === metodo)!
+  const elegido = RAMOS.find((r) => r.nombre === arreglo)
+
+  // el último ramo abierto en la colección queda preseleccionado en el formulario
+  useEffect(() => {
+    if (ramo) setArreglo(ramo.nombre)
+  }, [ramo])
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
@@ -127,13 +234,13 @@ function Pagos() {
     const lineas = [
       'Hola Ikorart, quiero confirmar mi pedido.',
       nombre && `Nombre: ${nombre.trim()}`,
-      `Arreglo: ${arreglo}`,
-      fecha && `Fecha de entrega: ${fecha.split('-').reverse().join('/')}`,
+      `Arreglo: ${arreglo}${elegido ? ` (${precio(elegido.precio)})` : ''}`,
+      fecha && `Fecha de entrega: ${fechaLarga(fecha)}`,
       `Método de pago: ${actual.nombre} (${actual.moneda})`,
       referencia && `Referencia / comprobante: ${referencia.trim()}`,
       'Adjunto la captura del pago.',
     ].filter(Boolean)
-    window.open(waLink(lineas.join('\n')), '_blank', 'noopener')
+    abrirWhatsApp(lineas.join('\n'))
   }
 
   return (
@@ -185,22 +292,23 @@ function Pagos() {
           <p className="ik-order__hint">Abrimos WhatsApp con tu mensaje listo para enviar.</p>
           <label>
             <span>Tu nombre</span>
-            <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="ej. Andrea" />
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="ej. Andrea" maxLength={60} />
           </label>
           <label>
             <span>Arreglo</span>
             <select value={arreglo} onChange={(e) => setArreglo(e.target.value)}>
-              {ARREGLOS.map((a) => <option key={a.nombre}>{a.nombre}</option>)}
+              {RAMOS.map((r) => <option key={r.id} value={r.nombre}>{r.nombre} — {precio(r.precio)}</option>)}
+              {SERVICIOS.map((sv) => <option key={sv}>{sv}</option>)}
               <option>Personalizado</option>
             </select>
           </label>
           <label>
             <span>Fecha de entrega</span>
-            <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            <input type="date" value={fecha} min={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
           </label>
           <label>
             <span>Referencia del pago <i>(opcional)</i></span>
-            <input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="ej. 004512" />
+            <input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="ej. 004512" maxLength={60} />
           </label>
           <p className="ik-order__method">Pagas con <strong>{actual.nombre}</strong></p>
           <button type="submit" className="ik-btn ik-btn--solid ik-btn--wide">
@@ -244,10 +352,15 @@ export default function App() {
   const reduced = usePrefersReducedMotion()
   const [grain] = useState(makeGrain)
   const [fab, setFab] = useState(false)
+  const [ficha, setFicha] = useState<Ramo | null>(null)
+  const [ultimo, setUltimo] = useState<Ramo | null>(null)
+  const lenisRef = useRef<Lenis | null>(null)
+  const abrirFicha = (r: Ramo) => { setFicha(r); setUltimo(r) }
 
   useEffect(() => {
     if (reduced) return
     const lenis = new Lenis({ lerp: 0.085, anchors: true })
+    lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const tick = (t: number) => lenis.raf(t * 1000)
     gsap.ticker.add(tick)
@@ -255,8 +368,16 @@ export default function App() {
     return () => {
       gsap.ticker.remove(tick)
       lenis.destroy()
+      lenisRef.current = null
     }
   }, [reduced])
+
+  // la página no se desplaza detrás de la ficha abierta
+  useEffect(() => {
+    const l = lenisRef.current
+    if (ficha) l?.stop()
+    else l?.start()
+  }, [ficha])
 
   // floating WhatsApp button appears once the hero story is behind you
   useEffect(() => {
@@ -273,8 +394,8 @@ export default function App() {
   return (
     <main className="rs-root" style={{ ['--rs-grain' as string]: grain }}>
       <IkorartHero reduced={reduced} />
-      <Arreglos />
-      <Pagos />
+      <Arreglos onPedir={abrirFicha} />
+      <Pagos ramo={ultimo} />
       <Cierre />
       <a
         className={`ik-fab${fab ? ' is-on' : ''}`}
@@ -287,6 +408,7 @@ export default function App() {
         <span className="ik-fab__dot" aria-hidden="true" />
         WhatsApp
       </a>
+      <FichaRamo ramo={ficha} onClose={() => setFicha(null)} />
     </main>
   )
 }
