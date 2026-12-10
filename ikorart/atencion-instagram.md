@@ -16,9 +16,10 @@ Edita este archivo para cambiar lo que Claude sabe y cómo responde.
 
 - Pedidos y catálogo con precios: por WhatsApp, enlace del perfil (wa.me/message/3URKWSCK2YXTI1).
 - Entregas a domicilio en Valencia y alrededores (Naguanagua, San Diego y zonas cercanas).
-- Horario: PENDIENTE de confirmar por la dueña.
-- Formas de pago: PENDIENTE de confirmar por la dueña.
-- Precios: PENDIENTE. Mientras esté pendiente, NO dar precios por DM; ofrecer el catálogo por WhatsApp.
+- Formas de pago: Pago Móvil, Zelle, Binance Pay (USDT) y efectivo.
+- Precios y catálogo: Catálogo Classic en Google Drive.
+- Las plantillas de respuesta y los datos de pago están en las instrucciones privadas de la
+  tarea programada, no en este repositorio, porque el repositorio es público.
 
 ## Reglas para Claude
 
