@@ -12,10 +12,14 @@
   - .github/workflows/deploy-vps.yml.
   - pages.yml se apaga si PUBLICAR_EN_VPS=true.
 - Probado: nginx -t (HTTP y HTTPS), deploy.sh (publicar, volver, estado) y shellcheck.
+- HECHO (11 dic): VPS reinstalado con cloud-init (clave Termius «Ipad», root solo con clave), DNS apuntando,
+  setup.sh completo: web publicada en /var/www/ikorart/actual, HTTPS Let's Encrypt (caduca 2027-03-11, renovación automática).
+  Arreglos subidos a dominio-ikorart: /run/sshd antes de sshd -t; enlace de la web en carpeta del usuario ikorart.
+  Ojo: raw.githubusercontent cachea ~5 min; para bajar scripts recién cambiados usar la URL con el SHA del commit.
 - Pendiente:
-  - Que el usuario reinstale con cloud-init y su clave pública de Termius, y apunte el DNS.
+  - Usuario: comprobar 2ª sesión SSH con clave y reboot.
   - Secrets VPS_DEPLOY_KEY y VPS_KNOWN_HOSTS; variables VPS_HOST y PUBLICAR_EN_VPS.
-  - Unir dominio-ikorart a main (pedir confirmación).
+  - Unir dominio-ikorart a main (pedir confirmación). Después, en el VPS: SCRIPTS_REF=main en /etc/ikorart/setup.env.
   - Cambiar las URLs github.io a ikorart.com (config, sitemap, robots, canonical/og).
   - Supabase: Site URL y Redirect a https://ikorart.com/cuenta.html.
 - Fases siguientes, con confirmación:
