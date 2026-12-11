@@ -29,6 +29,17 @@
   - C: bots de WhatsApp (Meta Cloud API) e Instagram (Graph API) en Docker, con secretos en /etc/ikorart/.env.
   - D: WireGuard.
 
+## Supabase propio en el VPS (11 dic)
+- Ramas unificadas: TODO va en main de Ikorart-web (dominio-ikorart = copia de main). /home/user/Claude/ikorart es copia vieja: no usar.
+- scripts/supabase-vps.sh (en main, commit fb685d9): Supabase self-hosted v0.8.6 en /opt/supabase, puertos solo 127.0.0.1,
+  carga los 7 SQL en orden, migra auth.users/identities + public.* + fotos desde supabase.com (pide Session pooler + contraseña),
+  /etc/ikorart/web.env (VITE_SUPABASE_URL/ANON) → web usa https://ikorart.com/{rest,auth,storage}/v1 vía Nginx,
+  copia diaria 3:40 en /var/backups/ikorart, Studio por túnel Termius (cat /root/supabase-acceso.txt).
+- Publicación automática: ikorart-revisar.timer cada 5 min (deploy.sh revisar), no depende de secrets de Actions.
+- Probado aquí: SQL en orden, migración (2 Postgres locales), nginx, puertos Docker, deploy revisar. NO probado: arranque real
+  de Supabase (Docker Hub limitado desde la sesión).
+- Pendiente usuario: ejecutar el script en el VPS y pegar el resultado; luego pausar supabase.com.
+
 ## Reglas del usuario
 - Nada de credenciales en el repo, logs ni chat.
 - No pushear a main sin confirmación.
