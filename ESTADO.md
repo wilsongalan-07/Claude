@@ -64,4 +64,12 @@
   Núcleo bot/ikorart-bot.mjs + bot/respuestas.mjs (palabras clave → datos exactos de datos.json + ramos_web; tasa euro BCV: DolarAPI→bcv.today→AllRatesToday→bcv.org.ve, caché 30 min, /var/lib/ikorart-bot/tasa.json).
   Panel «Respuestas del equipo»: líneas «palabras: respuesta» (prioridad) y avisos sin «:». bot-vps.sh quita Ollama (quitar_ia) y ofrece quitar-swap.
   Conectores sin cambios: WhatsApp vinculado (+58 422-643 5674, por código), Instagram vinculado (código de respaldo; número a elegir no sirve con instagrapi).
-  Pendiente usuario: actualizar repo y ejecutar bot-vps.sh (borra la IA), probar de día, volver horario a 22→6.
+  Hecho por el usuario: IA borrada, tasa OK (1014.04). WhatsApp más rápido: 5-9 s por respuesta (c4758af).
+- Asistente tipo floristería (main cde474a): saludo por hora y nombre, menú numerado 1-9, catálogo con tarjeta «Ver catálogo»
+  (linkPreview propio de Baileys, miniatura public/bot/catalogo-mini.jpg), foto de cada ramo (public/bot/ramos/*.jpg, scripts/fotos-bot.py),
+  recomendaciones por ocasión/presupuesto, comandas paso a paso (ramo→color→entrega→zona→dirección→fecha→tarjeta→nombre→recibe→pago→resumen→código),
+  comprobante → «pago por verificar», lo que no sabe → persona (panel «Esperan a una persona» + aviso al chat «Tú» de WhatsApp, WA_AVISOS=0 apaga).
+  Tablas nuevas bot_conversaciones y bot_comandas (supabase/bot.sql); sin ellas el núcleo guarda el estado en memoria.
+  El estado se guarda solo al confirmar el envío (/enviado con ticket). Botones reales: solo con API oficial de Meta (no se usan).
+  Límites: WhatsApp 60/h, 60 por cliente en 12 h; Instagram 25/h, revisa cada 40-75 s con conversación activa.
+  Pendiente usuario: actualizar repo y ejecutar bot-vps.sh (crea las tablas nuevas), probar, volver horario a 22→6 si quiere solo de noche.
