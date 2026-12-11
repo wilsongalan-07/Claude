@@ -4,7 +4,7 @@
 - Fuente: /home/user/Claude/ikorart (repo wilsongalan-07/Claude, rama claude/epic-cerf-fzzmve).
 - Publicada: /home/user/ikorart-web (repo wilsongalan-07/Ikorart-web). Main → GitHub Pages.
 - Cuentas de clientes, reseñas, chat y panel (con comprobación es_admin) están hechos y publicados.
-- `supabase/seguridad.sql` (tabla administradores, constraints de métricas, quitar la policy "ver publicadas clientes"): no se sabe si el usuario ya la ejecutó.
+- `supabase/seguridad.sql`: ya ejecutada por el usuario.
 
 ## VPS Contabo (85.208.159.174, Ubuntu)
 - Rama `dominio-ikorart` en Ikorart-web, ya subida. Tiene:
