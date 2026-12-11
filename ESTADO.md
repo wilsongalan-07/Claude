@@ -27,7 +27,12 @@
   - Supabase: Site URL y Redirect a https://ikorart.com/cuenta.html.
 - Fases siguientes, con confirmación:
   - C: bots de WhatsApp (Meta Cloud API) e Instagram (Graph API) en Docker, con secretos en /etc/ikorart/.env.
-  - D: WireGuard → HECHO scripts/vpn-vps.sh (commit en main). Pendiente: usuario lo ejecuta y prueba; luego opcional ssh-solo-vpn.
+  - D: VPN → HECHO scripts/vpn-vps.sh (main). 3 formas: IKEv2 usuario/contraseña (Ajustes iOS/Android, servidor ikorart.com,
+    strongSwan swanctl, cert Let's Encrypt + gancho de renovación, pool 10.77.77.0/24), SSH-túnel con contraseña para
+    HTTP Injector (grupo ikorart-tunel, sin shell, firewall owner-match les cierra 127/172/10/192.168), WireGuard QR (10.66.66.0/24).
+    Reglas NAT/FORWARD en servicio ikorart-vpn-red. Puerto 22 ya siempre abierto (setup.sh); ssh-solo-vpn ahora limita solo a root (Match en sshd).
+    Probado en contenedor: sshd Match, túnel -D con contraseña, bloqueo interno, IKEv2 cert+EAP+IP virtual, contraseña vieja rechazada
+    (ESP no probable aquí: kernel sin esp4). Pendiente: usuario lo ejecuta y prueba en iPad/teléfono/HTTP Injector.
 
 ## Supabase propio en el VPS (11 dic)
 - Ramas unificadas: TODO va en main de Ikorart-web (dominio-ikorart = copia de main). /home/user/Claude/ikorart es copia vieja: no usar.
