@@ -1,75 +1,145 @@
-# Estado Ikorart (para retomar tras /clear) — responder siempre en español
+# Estado Ikorart — guía para retomar tras /clear
 
-## Web
-- Fuente: /home/user/Claude/ikorart (repo wilsongalan-07/Claude, rama claude/epic-cerf-fzzmve).
-- Publicada: /home/user/ikorart-web (repo wilsongalan-07/Ikorart-web). Main → GitHub Pages.
-- Cuentas de clientes, reseñas, chat y panel (con comprobación es_admin) estaban hechos.
-- 11 dic: el usuario pidió DESACTIVAR los logins de clientes y reseñas abiertas sin cuenta, publicadas al instante.
-  Hecho en la rama dominio-ikorart (commit 411774f), sin unir aún a main. Usuario debe: ejecutar supabase/resenas-abiertas.sql
-  y desactivar «Allow new users to sign up». Panel admin sigue con login. Datos de clientes/chat se conservan.
-- `supabase/seguridad.sql`: ya ejecutada por el usuario.
+**Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
+Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
+Actualizado: 11 dic 2026.
 
-## VPS Contabo (85.208.159.174, Ubuntu)
-- Rama `dominio-ikorart` en Ikorart-web, ya subida. Tiene:
-  - scripts/setup.sh, deploy.sh, cloud-init.yaml y LEEME-VPS.md.
-  - .github/workflows/deploy-vps.yml.
-  - pages.yml se apaga si PUBLICAR_EN_VPS=true.
-- Probado: nginx -t (HTTP y HTTPS), deploy.sh (publicar, volver, estado) y shellcheck.
-- HECHO (11 dic): VPS reinstalado con cloud-init (clave Termius «Ipad», root solo con clave), DNS apuntando,
-  setup.sh completo: web publicada en /var/www/ikorart/actual, HTTPS Let's Encrypt (caduca 2027-03-11, renovación automática).
-  Arreglos subidos a dominio-ikorart: /run/sshd antes de sshd -t; enlace de la web en carpeta del usuario ikorart.
-  Ojo: raw.githubusercontent cachea ~5 min; para bajar scripts recién cambiados usar la URL con el SHA del commit.
-- Pendiente:
-  - Usuario: comprobar 2ª sesión SSH con clave y reboot.
-  - Secrets VPS_DEPLOY_KEY y VPS_KNOWN_HOSTS; variables VPS_HOST y PUBLICAR_EN_VPS.
-  - Unir dominio-ikorart a main (pedir confirmación). Después, en el VPS: SCRIPTS_REF=main en /etc/ikorart/setup.env.
-  - Cambiar las URLs github.io a ikorart.com (config, sitemap, robots, canonical/og).
-  - Supabase: Site URL y Redirect a https://ikorart.com/cuenta.html.
-- Fases siguientes, con confirmación:
-  - C: bots de WhatsApp (Meta Cloud API) e Instagram (Graph API) en Docker, con secretos en /etc/ikorart/.env.
-  - D: VPN → HECHO scripts/vpn-vps.sh (main). 3 formas: IKEv2 usuario/contraseña (Ajustes iOS/Android, servidor ikorart.com,
-    strongSwan swanctl, cert Let's Encrypt + gancho de renovación, pool 10.77.77.0/24), SSH-túnel con contraseña para
-    HTTP Injector (grupo ikorart-tunel, sin shell, firewall owner-match les cierra 127/172/10/192.168), WireGuard QR (10.66.66.0/24).
-    Reglas NAT/FORWARD en servicio ikorart-vpn-red. Puerto 22 ya siempre abierto (setup.sh); ssh-solo-vpn ahora limita solo a root (Match en sshd).
-    Probado en contenedor: sshd Match, túnel -D con contraseña, bloqueo interno, IKEv2 cert+EAP+IP virtual, contraseña vieja rechazada
-    (ESP no probable aquí: kernel sin esp4). Ejecutado por el usuario (usuario wilsong). Túnel SSH con HTTP Injector: FUNCIONA (11 dic). IKEv2 en iPad: NO conecta (vuelve a «Sin conexión»; tenía Turbo VPN activa) → pendiente journalctl -u strongswan -f. WireGuard: sin probar.
-
-## Supabase propio en el VPS (11 dic)
-- Ramas unificadas: TODO va en main de Ikorart-web (dominio-ikorart = copia de main). /home/user/Claude/ikorart es copia vieja: no usar.
-- scripts/supabase-vps.sh (en main, commit fb685d9): Supabase self-hosted v0.8.6 en /opt/supabase, puertos solo 127.0.0.1,
-  DESDE CERO (usuario pidió no exportar nada): carga los 7 SQL, crea admin (pide correo+contraseña),
-  /etc/ikorart/web.env (VITE_SUPABASE_URL/ANON) → web usa https://ikorart.com/{rest,auth,storage}/v1 vía Nginx,
-  copia diaria 3:40 en /var/backups/ikorart, Studio por túnel Termius (cat /root/supabase-acceso.txt).
-- Publicación automática: ikorart-revisar.timer cada 5 min (deploy.sh revisar), no depende de secrets de Actions.
-- Probado aquí: SQL en orden, migración (2 Postgres locales), nginx, puertos Docker, deploy revisar. NO probado: arranque real
-  de Supabase (Docker Hub limitado desde la sesión).
-- HECHO 11 dic 13:42: script ejecutado OK en el VPS (web 7bb8475, /rest/v1 → 200, copia y timers activos).
-- c3b7184: quitado supabase.com del código (sin fallback). Sirve de prueba del auto-deploy (debe aparecer en `ikorart-deploy estado`).
-- Pendiente: usuario prueba reseña + panel; desactivar GitHub Pages; borrar proyecto supabase.com; supabase/LEEME.md aún habla de supabase.com (solo docs).
-
-## Reglas del usuario
-- Nada de credenciales en el repo, logs ni chat.
-- No pushear a main sin confirmación.
-- No actuar en el servidor sin confirmación.
-- Bots: solo responder a quien escribe, nada masivo. (11 dic: el usuario pidió quitar la API de Meta y usar conexión no oficial —QR WhatsApp, sesión Instagram— en sus propias cuentas, con cuidado anti-baneo; ya avisado del riesgo.)
+## Reglas del usuario (siempre)
+- Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
+  ni `/root/supabase-acceso.txt` ni `/etc/ikorart/*.env`.
+- Pushear a main y a dominio-ikorart lo que él pida (ya autorizado para cambios pedidos). Si no lo pidió, confirmar.
+- No actuar en el servidor sin confirmación (de todos modos lo ejecuta él).
+- Bots: solo responder a quien escribe, nada masivo. Conexión NO oficial autorizada por él en sus cuentas
+  (WhatsApp por QR o código, Instagram por sesión); ya está avisado del riesgo; ir con cuidado anti-baneo.
 - No inventar reseñas.
 
-## Confirmado por el usuario (11 dic)
-- Web ikorart.com OK, reseñas sin cuenta OK, panel /panel.html entra y carga OK.
-- Pendiente: IKEv2 en iPad (journalctl -u strongswan -f), WireGuard sin probar, borrar proyecto supabase.com (opcional).
-- GitHub Pages: flujo pages.yml borrado y 404 sin github.io (commit dd4d77e en main). Falta (usuario, el proxy no deja): Settings → Pages → Unpublish y borrar rama gh-pages.
-- Direcciones limpias (/catalogo, /panel): enlaces/sitemap/canonical cambiados y auto-publicados; redirección 301 de .html en nginx requiere que el usuario ejecute setup.sh una vez.
-- Panel movido a https://panel.ikorart.com (setup.sh: snippets base/sitio/panel, cert ampliado al detectar DNS; panel-api usa location.origin en panel.*; fotos con JARDIN.url). Pendiente usuario: registro A panel → 85.208.159.174 y luego ejecutar setup.sh. Hasta entonces el panel sigue en ikorart.com/panel (código viejo de nginx).
-- Bot nocturno WhatsApp + Instagram, SIN Meta y SIN IA (main 2430113): el usuario pidió quitar la IA (Ollama era lento: ~3 min en frío, 14 s en caliente).
-  Núcleo bot/ikorart-bot.mjs + bot/respuestas.mjs (palabras clave → datos exactos de datos.json + ramos_web; tasa euro BCV: DolarAPI→bcv.today→AllRatesToday→bcv.org.ve, caché 30 min, /var/lib/ikorart-bot/tasa.json).
-  Panel «Respuestas del equipo»: líneas «palabras: respuesta» (prioridad) y avisos sin «:». bot-vps.sh quita Ollama (quitar_ia) y ofrece quitar-swap.
-  Conectores sin cambios: WhatsApp vinculado (+58 422-643 5674, por código), Instagram vinculado (código de respaldo; número a elegir no sirve con instagrapi).
-  Hecho por el usuario: IA borrada, tasa OK (1014.04). WhatsApp más rápido: 5-9 s por respuesta (c4758af).
-- Asistente tipo floristería (main cde474a): saludo por hora y nombre, menú numerado 1-9, catálogo con tarjeta «Ver catálogo»
-  (linkPreview propio de Baileys, miniatura public/bot/catalogo-mini.jpg), foto de cada ramo (public/bot/ramos/*.jpg, scripts/fotos-bot.py),
-  recomendaciones por ocasión/presupuesto, comandas paso a paso (ramo→color→entrega→zona→dirección→fecha→tarjeta→nombre→recibe→pago→resumen→código),
-  comprobante → «pago por verificar», lo que no sabe → persona (panel «Esperan a una persona» + aviso al chat «Tú» de WhatsApp, WA_AVISOS=0 apaga).
-  Tablas nuevas bot_conversaciones y bot_comandas (supabase/bot.sql); sin ellas el núcleo guarda el estado en memoria.
-  El estado se guarda solo al confirmar el envío (/enviado con ticket). Botones reales: solo con API oficial de Meta (no se usan).
-  Límites: WhatsApp 60/h, 60 por cliente en 12 h; Instagram 25/h, revisa cada 40-75 s con conversación activa.
-  Pendiente usuario: actualizar repo y ejecutar bot-vps.sh (crea las tablas nuevas), probar, volver horario a 22→6 si quiere solo de noche.
+## Repos y ramas
+- **Web y bot**: `/home/user/ikorart-web` = github.com/wilsongalan-07/Ikorart-web.
+  - Se trabaja en `main`. Después: `git push origin main` y `git push origin main:dominio-ikorart`
+    (dominio-ikorart es una copia idéntica de main).
+- **Este archivo**: `/home/user/Claude` = wilsongalan-07/Claude, rama `claude/epic-cerf-fzzmve`.
+  `/home/user/Claude/ikorart` es una copia vieja de la web: NO usar.
+- Commits terminan con:
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01T5WbcFMisFifDGdtNwu6SG
+  ```
+- Si se pierde el clon: `git clone https://github.com/wilsongalan-07/Ikorart-web /home/user/ikorart-web`.
+  Antes de probar el bot localmente: `npm ci`, `node scripts/datos-bot.mjs` (genera `dist/.bot/datos.json`)
+  y `cd bot/whatsapp && npm ci`.
+
+## Web (React + Vite, ikorart.com)
+- Floristería Ikorart Estudio Floral, Valencia (Carabobo, Venezuela). WhatsApp +58 422-643 5674, Instagram @ikorart.
+- Datos en `src/ikorart.config.ts`: MARCA, ZONAS de delivery ($2–$5), PAGOS (Binance, Bolívares por Pago
+  Móvil, Zelle), 15 RAMOS ($5–$110), horario 9:30 a. m.–6:00 p. m., 1 día de anticipación.
+- Otros datos:
+  - Preguntas frecuentes: `src/preguntas-datos.ts`.
+  - Cuidados: `src/cuidados-datos.ts`.
+  - Tasa euro del BCV: `src/tasa.ts`.
+  - El panel cambia el catálogo en la tabla `ramos_web`.
+- Páginas: /, /catalogo (ficha con `#ramo-<id>`), /pagos, /preguntas, /cuidados, /resenas, /panel.
+- Reseñas abiertas sin cuenta; los logins de clientes están desactivados. El panel admin usa login + `es_admin()`.
+- `npm run build` = tsc + vite build + `scripts/datos-bot.mjs` (escribe `dist/.bot/datos.json` para el bot,
+  que nginx no sirve).
+
+## Servidor VPS (Contabo)
+- 85.208.159.174, Ubuntu 24.04, hostname vmi3835041, 11 GB de RAM, 6 núcleos.
+- Root solo entra con la clave «Ipad» de Termius.
+- Repo en `/opt/ikorart`, propiedad del usuario `ikorart`. Git siempre como ese usuario
+  (si no: «dubious ownership»):
+  ```
+  sudo -u ikorart git -C /opt/ikorart fetch -q origin main
+  sudo -u ikorart git -C /opt/ikorart reset -q --hard origin/main
+  ```
+- Web publicada en `/var/www/ikorart/actual`. `ikorart-revisar.timer` publica sola desde GitHub cada 5 min;
+  `ikorart-deploy publicar | volver | estado`.
+- HTTPS de Let's Encrypt, se renueva solo (caduca 2027-03-11). Scripts en `scripts/`: setup.sh, deploy.sh,
+  supabase-vps.sh, vpn-vps.sh, bot-vps.sh y LEEME-VPS.md (guía completa).
+- **Supabase propio** (self-hosted v0.8.6) en `/opt/supabase`, puertos solo en 127.0.0.1.
+  - La web lo usa por `https://ikorart.com/{rest,auth,storage}/v1`.
+  - Copia diaria a las 3:40 en /var/backups/ikorart.
+  - Studio por túnel de Termius.
+  - SQL en `supabase/*.sql` (seguridad, reseñas abiertas, catálogo, bot…).
+- **VPN** (`scripts/vpn-vps.sh`):
+  - Túnel SSH para HTTP Injector: FUNCIONA.
+  - IKEv2 en iPad: NO conecta (tenía Turbo VPN activa); falta revisar `journalctl -u strongswan -f`.
+  - WireGuard: sin probar.
+
+## Bot de WhatsApp e Instagram (sin IA, sin API de Meta) — último commit `cde474a`
+- **Partes:**
+  - Núcleo: `bot/ikorart-bot.mjs`, servicio `ikorart-bot`, escucha en 127.0.0.1:8787 y pide la cabecera
+    `X-Clave` = BOT_CLAVE.
+  - Motor de conversación: `bot/respuestas.mjs` (función `atender`, sin efectos: recibe el estado y
+    devuelve la respuesta y el estado nuevo).
+  - WhatsApp: `bot/whatsapp/whatsapp.mjs`, Baileys 7.2.1, servicio `ikorart-bot-whatsapp`.
+  - Instagram: `bot/instagram/instagram.py`, instagrapi 3.2.26 en el venv `/opt/ikorart-bot/venv`, servicio
+    `ikorart-bot-instagram`.
+  - Configuración en `/etc/ikorart/bot.env`; sesiones y estado en `/var/lib/ikorart-bot`.
+  - `ikorart-bot-codigo.path` reinicia los servicios cuando cambia el código.
+- **Vinculados:** WhatsApp +58 422-643 5674 (por código de 8 letras) e Instagram (con un código de respaldo;
+  «elige un número» no funciona con instagrapi).
+- **Qué hace:**
+  - Saluda según la hora y por el nombre, y muestra el menú numerado del 1 al 9.
+  - Catálogo con tarjeta «Ver catálogo»: linkPreview hecho a mano con la miniatura
+    `public/bot/catalogo-mini.jpg`.
+  - Foto de cada ramo (`public/bot/ramos/<id>.jpg` y `-mini.jpg`; se regeneran con
+    `python3 scripts/fotos-bot.py`).
+  - Recomienda por ocasión o presupuesto. Da delivery por zona, pagos con sus datos, tasa euro del BCV
+    (DolarAPI → bcv.today → AllRatesToday → bcv.org.ve; caché de 30 min, guardada en
+    `/var/lib/ikorart-bot/tasa.json`) y cuidados.
+  - Comandas: ramo → color → entrega → zona → dirección → fecha → tarjeta → nombre → recibe → pago →
+    resumen → confirmar, con un código de 4 caracteres. El comprobante pasa la comanda a «pago_enviado».
+  - Lo que no sabe se lo pasa a una persona: queda en el panel en «Esperan a una persona» y llega un aviso
+    al chat «Tú» del WhatsApp del negocio (`WA_AVISOS=0` lo apaga).
+  - Las «Respuestas del equipo» del panel («palabras: respuesta»; una línea sin «:» es un aviso) tienen
+    prioridad.
+- **Tablas:**
+  - `bot_ajustes`: activo, desde, hasta, conocimiento, whatsapp, instagram, conexiones.
+  - `bot_mensajes`.
+  - `bot_conversaciones` (estado jsonb, atencion, motivo).
+  - `bot_comandas` (codigo, estado nueva / pago_enviado / confirmada / entregada / cancelada, datos, total,
+    total_bs, resumen, nota).
+  - El SQL está en `supabase/bot.sql`. Si faltan las tablas nuevas, el núcleo guarda el estado en memoria.
+- **Horario:** el del panel, en hora de Venezuela; si «Desde» y «Hasta» son iguales, responde todo el día.
+  El equipo atiende de 9:30 a 18:00.
+- **Anti-baneo:**
+  - WhatsApp: espera 2–4 s, responde en unos 5–9 s, deja 8 s entre respuestas, máximo 60 por hora.
+  - Por cliente: máximo 60 respuestas en 12 h.
+  - Si alguien del equipo escribe desde el teléfono, el bot se calla 12 h en ese chat.
+  - Instagram: revisa cada 2–5 min (cada 40–75 s con una conversación activa), máximo 25 por hora.
+- **Botones reales:** solo con la API oficial de Meta (descartada); por eso el menú va numerado.
+- **Comandos** (`bash /opt/ikorart/scripts/bot-vps.sh …`):
+  - sin argumentos: instala o actualiza (actualiza el repo, publica la web, SQL, conectores y servicios).
+  - `whatsapp [numero]`, `instagram`, `desvincular`, `proxy-instagram`.
+  - `probar "hola" "1" "marquesa"`: una charla de prueba, cada texto es un mensaje.
+  - `estado`, `registro`, `quitar-ia`, `quitar-swap`.
+- **Pruebas locales** (scratchpad, se pueden perder):
+  - Núcleo y WhatsApp simulados: 28/28 OK.
+  - Sin tablas nuevas: OK.
+  - Instagram con un cliente falso: OK.
+  - SQL en PG16: OK.
+  - Panel con Playwright: OK.
+
+## Pendiente del usuario
+1. Instalar el bot nuevo (`cde474a`): fetch y reset como ikorart (arriba), luego
+   `bash /opt/ikorart/scripts/bot-vps.sh`.
+2. Probarlo:
+   - Con `probar` y desde otro teléfono: «Hola», el menú, un pedido completo, el panel y el chat «Tú».
+   - En el panel, «Responder automáticamente» debe estar marcado (una vez salió `activo: false`).
+   - Si quiere solo de noche, volver el horario a 10 p. m. → 6 a. m.
+3. Opcional: `bot-vps.sh quitar-swap` (sin punto al final).
+4. DNS: registro A `panel` → 85.208.159.174 y luego ejecutar setup.sh. El panel pasa a
+   https://panel.ikorart.com y queda activa la redirección 301 de .html.
+5. GitHub: Settings → Pages → Unpublish y borrar la rama gh-pages. Volver a enviar sitemap.xml en Search Console.
+6. VPN: IKEv2 en el iPad (ver arriba); WireGuard sin probar.
+7. Opcional: borrar el proyecto viejo de supabase.com. supabase/LEEME.md aún lo menciona (solo es
+   documentación).
+
+## Historia corta
+- Se pasó de GitHub Pages a un VPS propio con Supabase propio, publicación automática y HTTPS.
+- Bot:
+  1. Primero con la API de Meta.
+  2. Luego conexión no oficial con IA (Ollama/qwen3: demasiado lento, unos 3 min).
+  3. Luego respuestas sin IA (`2430113`).
+  4. Después respuestas más rápidas en WhatsApp (`c4758af`).
+  5. Ahora asistente completo con comandas (`cde474a`).
