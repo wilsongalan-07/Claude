@@ -32,7 +32,7 @@
     HTTP Injector (grupo ikorart-tunel, sin shell, firewall owner-match les cierra 127/172/10/192.168), WireGuard QR (10.66.66.0/24).
     Reglas NAT/FORWARD en servicio ikorart-vpn-red. Puerto 22 ya siempre abierto (setup.sh); ssh-solo-vpn ahora limita solo a root (Match en sshd).
     Probado en contenedor: sshd Match, túnel -D con contraseña, bloqueo interno, IKEv2 cert+EAP+IP virtual, contraseña vieja rechazada
-    (ESP no probable aquí: kernel sin esp4). Pendiente: usuario lo ejecuta y prueba en iPad/teléfono/HTTP Injector.
+    (ESP no probable aquí: kernel sin esp4). Ejecutado por el usuario (usuario wilsong). Túnel SSH con HTTP Injector: FUNCIONA (11 dic). IKEv2 en iPad: NO conecta (vuelve a «Sin conexión»; tenía Turbo VPN activa) → pendiente journalctl -u strongswan -f. WireGuard: sin probar.
 
 ## Supabase propio en el VPS (11 dic)
 - Ramas unificadas: TODO va en main de Ikorart-web (dominio-ikorart = copia de main). /home/user/Claude/ikorart es copia vieja: no usar.
