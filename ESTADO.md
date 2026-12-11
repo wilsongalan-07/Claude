@@ -38,7 +38,9 @@
 - Publicación automática: ikorart-revisar.timer cada 5 min (deploy.sh revisar), no depende de secrets de Actions.
 - Probado aquí: SQL en orden, migración (2 Postgres locales), nginx, puertos Docker, deploy revisar. NO probado: arranque real
   de Supabase (Docker Hub limitado desde la sesión).
-- Pendiente usuario: ejecutar el script en el VPS y pegar el resultado. Ya no usa supabase.com.
+- HECHO 11 dic 13:42: script ejecutado OK en el VPS (web 7bb8475, /rest/v1 → 200, copia y timers activos).
+- c3b7184: quitado supabase.com del código (sin fallback). Sirve de prueba del auto-deploy (debe aparecer en `ikorart-deploy estado`).
+- Pendiente: usuario prueba reseña + panel; desactivar GitHub Pages; borrar proyecto supabase.com; supabase/LEEME.md aún habla de supabase.com (solo docs).
 
 ## Reglas del usuario
 - Nada de credenciales en el repo, logs ni chat.
