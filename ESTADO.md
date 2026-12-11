@@ -60,4 +60,10 @@
 - GitHub Pages: flujo pages.yml borrado y 404 sin github.io (commit dd4d77e en main). Falta (usuario, el proxy no deja): Settings → Pages → Unpublish y borrar rama gh-pages.
 - Direcciones limpias (/catalogo, /panel): enlaces/sitemap/canonical cambiados y auto-publicados; redirección 301 de .html en nginx requiere que el usuario ejecute setup.sh una vez.
 - Panel movido a https://panel.ikorart.com (setup.sh: snippets base/sitio/panel, cert ampliado al detectar DNS; panel-api usa location.origin en panel.*; fotos con JARDIN.url). Pendiente usuario: registro A panel → 85.208.159.174 y luego ejecutar setup.sh. Hasta entonces el panel sigue en ikorart.com/panel (código viejo de nginx).
-- Bot IA nocturno Instagram: propuesto Ollama + modelo pequeño + Graph API oficial; pendiente que el usuario diga RAM (free -h) y si lo quiere.
+- Bot IA nocturno Instagram: HECHO en código (main). VPS: 11 GB RAM, 6 núcleos, sin swap → qwen3:4b.
+  bot/ikorart-bot.mjs (Node sin deps, 127.0.0.1:8787), scripts/bot-vps.sh, supabase/bot.sql, Panel → Asistente,
+  datos de la web en dist/.bot/datos.json (no público). Probado con simulaciones (26 pruebas OK), SQL en PG16, panel en navegador.
+  NO probado: Ollama/modelo real (sin acceso a ollama.com aquí) ni Instagram real.
+  Pendiente usuario: ejecutar bot-vps.sh; cuenta IG profesional; app en Meta (Instagram API con inicio de sesión de Instagram),
+  webhook https://ikorart.com/instagram/webhook + token de verificación (bot-vps.sh datos), campo messages; bot-vps.sh instagram.
+  Probable: Meta pide política de privacidad (URL) y revisión de la app para mensajes de clientes que no son testers.
