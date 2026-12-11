@@ -3,7 +3,10 @@
 ## Web
 - Fuente: /home/user/Claude/ikorart (repo wilsongalan-07/Claude, rama claude/epic-cerf-fzzmve).
 - Publicada: /home/user/ikorart-web (repo wilsongalan-07/Ikorart-web). Main → GitHub Pages.
-- Cuentas de clientes, reseñas, chat y panel (con comprobación es_admin) están hechos y publicados.
+- Cuentas de clientes, reseñas, chat y panel (con comprobación es_admin) estaban hechos.
+- 11 dic: el usuario pidió DESACTIVAR los logins de clientes y reseñas abiertas sin cuenta, publicadas al instante.
+  Hecho en la rama dominio-ikorart (commit 411774f), sin unir aún a main. Usuario debe: ejecutar supabase/resenas-abiertas.sql
+  y desactivar «Allow new users to sign up». Panel admin sigue con login. Datos de clientes/chat se conservan.
 - `supabase/seguridad.sql`: ya ejecutada por el usuario.
 
 ## VPS Contabo (85.208.159.174, Ubuntu)
