@@ -60,13 +60,8 @@
 - GitHub Pages: flujo pages.yml borrado y 404 sin github.io (commit dd4d77e en main). Falta (usuario, el proxy no deja): Settings → Pages → Unpublish y borrar rama gh-pages.
 - Direcciones limpias (/catalogo, /panel): enlaces/sitemap/canonical cambiados y auto-publicados; redirección 301 de .html en nginx requiere que el usuario ejecute setup.sh una vez.
 - Panel movido a https://panel.ikorart.com (setup.sh: snippets base/sitio/panel, cert ampliado al detectar DNS; panel-api usa location.origin en panel.*; fotos con JARDIN.url). Pendiente usuario: registro A panel → 85.208.159.174 y luego ejecutar setup.sh. Hasta entonces el panel sigue en ikorart.com/panel (código viejo de nginx).
-- Bot IA nocturno WhatsApp + Instagram, SIN Meta: HECHO en código (main f9c5d03). VPS: 11 GB RAM, 6 núcleos, sin swap → qwen3:4b.
-  Núcleo bot/ikorart-bot.mjs (127.0.0.1:8787, cabecera X-Clave=BOT_CLAVE, endpoints /permitido /responder /enviado /humano /estado /salud /probar).
-  Conectores: bot/whatsapp (Baileys 7.2.1, vincular por QR o código; deps en /opt/ikorart-bot/whatsapp, symlink node_modules)
-  y bot/instagram (instagrapi 3.2.26 en /opt/ikorart-bot/venv; sesión /var/lib/ikorart-bot/instagram.json, contraseña no se guarda).
-  Anti-baneo: solo horario, solo privados, debounce 12-30 s, leer→escribiendo→enviar, separación 25/45 s, máx 20/12 por hora, sin mensajes viejos,
-  equipo escribe → calla 12 h, Instagram se detiene ante verificación/rate limit. Servicios ikorart-bot, -whatsapp, -instagram.
-  bot_mensajes.canal; bot_ajustes.whatsapp/instagram/conexiones. Panel → Asistente muestra estado por red.
-  Probado: simulaciones núcleo+WhatsApp (29 OK), Instagram (15 OK), migración SQL desde versión vieja en PG16, panel en navegador, unidades systemd.
-  NO probado: WhatsApp/Instagram/Ollama reales (red bloqueada aquí).
-  Pendiente usuario: bash bot-vps.sh (instala, quita webhook viejo) → bash bot-vps.sh whatsapp (QR) → bash bot-vps.sh instagram.
+- Bot nocturno WhatsApp + Instagram, SIN Meta y SIN IA (main 2430113): el usuario pidió quitar la IA (Ollama era lento: ~3 min en frío, 14 s en caliente).
+  Núcleo bot/ikorart-bot.mjs + bot/respuestas.mjs (palabras clave → datos exactos de datos.json + ramos_web; tasa euro BCV: DolarAPI→bcv.today→AllRatesToday→bcv.org.ve, caché 30 min, /var/lib/ikorart-bot/tasa.json).
+  Panel «Respuestas del equipo»: líneas «palabras: respuesta» (prioridad) y avisos sin «:». bot-vps.sh quita Ollama (quitar_ia) y ofrece quitar-swap.
+  Conectores sin cambios: WhatsApp vinculado (+58 422-643 5674, por código), Instagram vinculado (código de respaldo; número a elegir no sirve con instagrapi).
+  Pendiente usuario: actualizar repo y ejecutar bot-vps.sh (borra la IA), probar de día, volver horario a 22→6.
