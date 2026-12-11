@@ -56,4 +56,5 @@
 
 ## Confirmado por el usuario (11 dic)
 - Web ikorart.com OK, reseñas sin cuenta OK, panel /panel.html entra y carga OK.
-- Pendiente: IKEv2 en iPad (journalctl -u strongswan -f), WireGuard sin probar, desactivar GitHub Pages, borrar proyecto supabase.com (opcional).
+- Pendiente: IKEv2 en iPad (journalctl -u strongswan -f), WireGuard sin probar, borrar proyecto supabase.com (opcional).
+- GitHub Pages: flujo pages.yml borrado y 404 sin github.io (commit dd4d77e en main). Falta (usuario, el proxy no deja): Settings → Pages → Unpublish y borrar rama gh-pages.
