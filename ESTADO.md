@@ -27,7 +27,7 @@
   - Supabase: Site URL y Redirect a https://ikorart.com/cuenta.html.
 - Fases siguientes, con confirmación:
   - C: bots de WhatsApp (Meta Cloud API) e Instagram (Graph API) en Docker, con secretos en /etc/ikorart/.env.
-  - D: WireGuard.
+  - D: WireGuard → HECHO scripts/vpn-vps.sh (commit en main). Pendiente: usuario lo ejecuta y prueba; luego opcional ssh-solo-vpn.
 
 ## Supabase propio en el VPS (11 dic)
 - Ramas unificadas: TODO va en main de Ikorart-web (dominio-ikorart = copia de main). /home/user/Claude/ikorart es copia vieja: no usar.
