@@ -53,3 +53,7 @@
 - No actuar en el servidor sin confirmación.
 - Bots: solo APIs oficiales, solo responder a quien escribe, nada masivo.
 - No inventar reseñas.
+
+## Confirmado por el usuario (11 dic)
+- Web ikorart.com OK, reseñas sin cuenta OK, panel /panel.html entra y carga OK.
+- Pendiente: IKEv2 en iPad (journalctl -u strongswan -f), WireGuard sin probar, desactivar GitHub Pages, borrar proyecto supabase.com (opcional).
