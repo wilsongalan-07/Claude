@@ -58,3 +58,4 @@
 - Web ikorart.com OK, reseñas sin cuenta OK, panel /panel.html entra y carga OK.
 - Pendiente: IKEv2 en iPad (journalctl -u strongswan -f), WireGuard sin probar, borrar proyecto supabase.com (opcional).
 - GitHub Pages: flujo pages.yml borrado y 404 sin github.io (commit dd4d77e en main). Falta (usuario, el proxy no deja): Settings → Pages → Unpublish y borrar rama gh-pages.
+- Direcciones limpias (/catalogo, /panel): enlaces/sitemap/canonical cambiados y auto-publicados; redirección 301 de .html en nginx requiere que el usuario ejecute setup.sh una vez.
