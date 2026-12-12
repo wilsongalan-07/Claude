@@ -2,7 +2,7 @@
 
 **Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
 Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
-Actualizado: 12 dic 2026. Los servicios del bot ya corren solos (no dependen de Termius).
+Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, copia en Drive, flor que crece).
 
 ## Reglas del usuario (siempre)
 - Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
@@ -54,7 +54,7 @@ Actualizado: 12 dic 2026. Los servicios del bot ya corren solos (no dependen de 
 - Web publicada en `/var/www/ikorart/actual`. `ikorart-revisar.timer` publica sola desde GitHub cada 5 min;
   `ikorart-deploy publicar | volver | estado`.
 - HTTPS de Let's Encrypt, se renueva solo (caduca 2027-03-11). Scripts en `scripts/`: setup.sh, deploy.sh,
-  supabase-vps.sh, vpn-vps.sh, bot-vps.sh y LEEME-VPS.md (guía completa).
+  supabase-vps.sh, vpn-vps.sh, bot-vps.sh, negocio-vps.sh y LEEME-VPS.md (guía completa).
 - **Supabase propio** (self-hosted v0.8.6) en `/opt/supabase`, puertos solo en 127.0.0.1.
   - La web lo usa por `https://ikorart.com/{rest,auth,storage}/v1`.
   - Copia diaria a las 3:40 en /var/backups/ikorart.
@@ -120,9 +120,27 @@ Actualizado: 12 dic 2026. Los servicios del bot ya corren solos (no dependen de 
   - SQL en PG16: OK.
   - Panel con Playwright: OK.
 
+## Negocio en el panel (`cc0668b`, `39fb232`, `608a8e5`)
+- `supabase/negocio.sql` (lo aplica `scripts/negocio-vps.sh`, idempotente): pedidos, insumos (códigos ROS-ROJ,
+  GIR-AMA…), recetas por ramo (Granate = 6 rosas), movimientos, vista inventario, cuentas, gastos, flores y
+  semillas. Triggers: al pasar a pagado o más descuenta el inventario por receta y color; cancelar/borrar
+  devuelve; comandas del bot ↔ pedidos sincronizados; cada pedido y cliente nuevo del bot siembra una palabra.
+- Panel → Negocio (`src/negocio/`): Pedidos (tabla + editor lateral), Clientes (por teléfono), Inventario
+  (entradas, mermas, conteos, recetas), Finanzas (semana/mes/año/rango, por método, gastos, en tablas,
+  cuentas, cierre mensual, tarjeta «Copia en Google Drive» con botón «Copiar el script»). CSV en todo.
+- Drive: `drive/ikorart-drive.gs` (Apps Script; `instalar()` crea la CLAVE y la hoja) + `scripts/drive-sync.mjs`
+  (servicio `ikorart-drive.timer` cada 2 min, usuario `ikorart-negocio`, claves en `/etc/ikorart/negocio.env`).
+  Pestañas «Pedidos sin web» y «Gastos sin web» se importan solas. `negocio-vps.sh drive | drive-ahora | estado`.
+- Portada: la flor ya no tiene formulario; crece con `semillas/meta` (500), estalla al completarse y pasa a
+  «Flores que crecieron» (`src/FloresCrecidas.tsx`); 12 flores = un ramo = nuevo comienzo. Panel → Jardín:
+  sembrar a mano, borrar, meta y flores por ramo (`jardin_cambiar_meta`).
+- Probado en local (PG16 + PostgREST + Playwright): SQL, triggers, permisos anon/admin, sync con hoja simulada.
+- Ojo: `vite build` sin VITE_SUPABASE_URL elimina el panel (normal); en el VPS sí se incluye.
+
 ## Pendiente del usuario
-1. Instalar el bot nuevo (`77e8b22`: ya no calla ante «gracias»/«hola» tras el comprobante): fetch y reset como ikorart (arriba), luego
-   `bash /opt/ikorart/scripts/bot-vps.sh`.
+1. Instalar lo nuevo: fetch y reset como ikorart (arriba), luego `bash /opt/ikorart/scripts/bot-vps.sh` (bot `77e8b22`)
+   y `bash /opt/ikorart/scripts/negocio-vps.sh` (negocio + flor). En Panel → Negocio → Inventario hacer un
+   «Conteo» del stock real antes de vender. Después la copia en Drive (LEEME-VPS.md «Copia en Google Drive»).
 2. Probarlo:
    - Con `probar` y desde otro teléfono: «Hola», el menú, un pedido completo, el panel y el chat «Tú».
    - En el panel, «Responder automáticamente» debe estar marcado (una vez salió `activo: false`).
