@@ -10,6 +10,7 @@ Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, co
 - Pushear a main y a dominio-ikorart lo que él pida (ya autorizado para cambios pedidos). Si no lo pidió, confirmar.
 - No actuar en el servidor sin confirmación (de todos modos lo ejecuta él).
 - Bots: solo responder a quien escribe, nada masivo. Conexión NO oficial autorizada por él en sus cuentas
+- El bot escribe (solo escribe, no lee) en el grupo de WhatsApp del equipo «Bot Registro Ikorart»: comandas, pagos y estados de pedidos. Pedido por él (dic 2026).
   (WhatsApp por QR o código, Instagram por sesión); ya está avisado del riesgo; ir con cuidado anti-baneo.
 - No inventar reseñas.
 
