@@ -163,3 +163,5 @@ Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, co
   3. Luego respuestas sin IA (`2430113`).
   4. Después respuestas más rápidas en WhatsApp (`c4758af`).
   5. Ahora asistente completo con comandas (`cde474a`).
+
+- Notas de voz: `bot/voz.mjs` transcribe con whisper.cpp (modelo base q5_1, español) y ffmpeg, en el servidor y sin servicios de pago. Se instala con `scripts/voz-vps.sh` (apagar: `voz-vps.sh quitar`). Si tarda, el bot avisa «estoy escuchando». Si no está instalado, la nota se pasa al equipo como antes.
