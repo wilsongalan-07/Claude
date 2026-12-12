@@ -11,7 +11,7 @@ Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, co
 - No actuar en el servidor sin confirmación (de todos modos lo ejecuta él).
 - Bots: solo responder a quien escribe, nada masivo. Conexión NO oficial autorizada por él en sus cuentas
 - Grupo de WhatsApp del equipo «Bot Registro Ikorart»: el bot publica comandas, pagos y estados, y LEE solo las órdenes del equipo (pagado, entregado… respondiendo a la comanda o con #código) para cambiar el pedido. Pedido por él (dic 2026).
-- Excepciones a «nunca inicia», pedidas por él (dic 2026): bienvenida con el enlace de la web a quien escribe por primera vez (aunque sea fuera de horario) ; confirmación al quedar pagado y, al marcar entregado, agradecimiento con enlace de reseña, ambos a cualquier hora (solo a quien ya escribió por WhatsApp). Siempre con pausas y límite por hora.
+- Excepciones a «nunca inicia», pedidas por él (dic 2026): bienvenida con el enlace de la web a quien escribe por primera vez (aunque sea fuera de horario) ; confirmación al quedar pagado y, al marcar entregado, agradecimiento con enlace de reseña, ambos a cualquier hora (solo a quien ya escribió por WhatsApp). Siempre con pausas y límite por hora. En el grupo, a cualquier hora, responde consultas del panel (ventas, visitas, inventario, finanzas, pedidos, clientes); es el ÚNICO lugar donde da información interna.
   (WhatsApp por QR o código, Instagram por sesión); ya está avisado del riesgo; ir con cuidado anti-baneo.
 - No inventar reseñas.
 
