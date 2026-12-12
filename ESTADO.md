@@ -2,7 +2,7 @@
 
 **Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
 Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
-Actualizado: 11 dic 2026.
+Actualizado: 12 dic 2026. Los servicios del bot ya corren solos (no dependen de Termius).
 
 ## Reglas del usuario (siempre)
 - Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
@@ -65,7 +65,7 @@ Actualizado: 11 dic 2026.
   - IKEv2 en iPad: NO conecta (tenía Turbo VPN activa); falta revisar `journalctl -u strongswan -f`.
   - WireGuard: sin probar.
 
-## Bot de WhatsApp e Instagram (sin IA, sin API de Meta) — último commit `cde474a`
+## Bot de WhatsApp e Instagram (sin IA, sin API de Meta) — último commit `77e8b22`
 - **Partes:**
   - Núcleo: `bot/ikorart-bot.mjs`, servicio `ikorart-bot`, escucha en 127.0.0.1:8787 y pide la cabecera
     `X-Clave` = BOT_CLAVE.
@@ -121,7 +121,7 @@ Actualizado: 11 dic 2026.
   - Panel con Playwright: OK.
 
 ## Pendiente del usuario
-1. Instalar el bot nuevo (`cde474a`): fetch y reset como ikorart (arriba), luego
+1. Instalar el bot nuevo (`77e8b22`: ya no calla ante «gracias»/«hola» tras el comprobante): fetch y reset como ikorart (arriba), luego
    `bash /opt/ikorart/scripts/bot-vps.sh`.
 2. Probarlo:
    - Con `probar` y desde otro teléfono: «Hola», el menú, un pedido completo, el panel y el chat «Tú».
