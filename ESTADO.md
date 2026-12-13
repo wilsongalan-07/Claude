@@ -138,7 +138,9 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   - WhatsApp: espera 2–4 s, responde en unos 5–9 s, deja 8 s entre respuestas, máximo 60 por hora.
   - Por cliente: máximo 60 respuestas en 12 h.
   - Si alguien del equipo escribe desde el teléfono, el bot se calla 12 h en ese chat.
-  - Instagram: revisa cada 2–5 min (cada 40–75 s con una conversación activa), máximo 25 por hora.
+  - Instagram: revisa cada 15–22 s (cada 10–15 s con una conversación activa) para responder en ~20 s, 8 s entre
+    respuestas, máximo 40 por hora (13-dic, pedido por él: de madrugada no respondió). Más riesgo de bloqueo;
+    para volver a ir despacio: `IG_REVISAR_MIN_S=120` e `IG_REVISAR_MAX_S=300` en /etc/ikorart/bot.env.
 - **Botones reales:** solo con la API oficial de Meta (descartada); por eso el menú va numerado.
 - **Comandos** (`bash /opt/ikorart/scripts/bot-vps.sh …`):
   - sin argumentos: instala o actualiza (actualiza el repo, publica la web, SQL, conectores y servicios).
@@ -185,6 +187,20 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   app de túnel SSH) también se redirige al DNS. unbound acepta la IP pública como origen, porque sin eso el
   túnel se quedaba sin internet. `vpn-vps.sh dns` incluye «Prueba túnel SSH».
   VERIFICADO por el usuario 12-dic: browserleaks muestra WoodyNet (Quad9) y Cloudflare, IP del VPS.
+
+## Paquetes y Costos (13-dic)
+- `supabase/negocio.sql`: insumos con `por_paquete` y `costo_paquete`; un trigger calcula `costo` por unidad
+  (numeric 12,4; rosa 13 $/24 = 0,5417). Siembra PAP-COR (papel coreano, 20 pliegos a 3,5 $), RUS-VER (rusco,
+  16 varas a 7 $), rosas a 24 por 13 $ (solo si no tenían paquete), y la receta de Granate + 3 papel + 8 rusco.
+  Probado en PG16: migración desde la versión vieja, dos veces seguidas y en una base vacía.
+- Inventario: stock en unidades con «1 paq + 6», compras, mermas y conteos por paquetes + sueltas.
+- Panel → Negocio → **Costos** (`src/negocio/Costos.tsx`): materiales (paquete, precio, costo c/u) y ramos con
+  receta editable, costo, precio, ganancia y margen. Si falta un precio, ganancia/margen salen «—».
+  Las recetas se movieron aquí desde Inventario. El bot (grupo, «inventario») también muestra paquetes.
+- Granate: 7,28 $ de costo, se vende en 20 $, gana 12,72 $, margen 63,6 %.
+- Faltan los precios por paquete de gerberas, girasoles y lirios (él los pone en Costos → Materiales).
+- OJO: estos cambios (Instagram 20 s + paquetes/Costos) quedaron SIN commit en `/home/user/ikorart-web` porque
+  el push a main fue bloqueado esperando su permiso. Si se perdió el clon, hay que rehacerlos.
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
