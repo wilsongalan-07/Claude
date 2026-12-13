@@ -223,6 +223,10 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   «solo flores» lo apaga. Color de papel («papel crema») se muestra en la línea.
 - `b83971e`: el reinicio automático (`ikorart-bot-codigo.path`) no vigilaba `consultas.mjs` ni `voz.mjs`: los cambios del
   grupo no entraban hasta correr `bot-vps.sh`. Ya los vigila (hay que correr `bot-vps.sh` una vez para instalarlo).
+- Semana 7–13 dic cargada a mano en el servidor (pedidos #P006–#P015 y 14 gastos, saldos: Pago Móvil 40 $, efectivo 70 $).
+- `7d7e59c`: pestaña **Capital** del panel: tabla `aportes` (socio por defecto «Chrystian»), cuenta `capital`;
+  «Inyectar dinero» y «Pagar un gasto con capital» (gasto con cuenta capital: no toca el dinero de ventas, sí cuenta
+  como gasto en Finanzas). Bot y Drive suman aportes al saldo del capital. Requiere `negocio-vps.sh`.
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
