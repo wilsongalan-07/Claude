@@ -199,8 +199,21 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   Las recetas se movieron aquí desde Inventario. El bot (grupo, «inventario») también muestra paquetes.
 - Granate: 7,28 $ de costo, se vende en 20 $, gana 12,72 $, margen 63,6 %.
 - Faltan los precios por paquete de gerberas, girasoles y lirios (él los pone en Costos → Materiales).
-- OJO: estos cambios (Instagram 20 s + paquetes/Costos) quedaron SIN commit en `/home/user/ikorart-web` porque
-  el push a main fue bloqueado esperando su permiso. Si se perdió el clon, hay que rehacerlos.
+- Todo subido a main (`519a14f`, `60873f6`, `46501f3`, `e1bd1d0`, `b4a0792`, `6ff6f11`). Los push a main a veces
+  los bloquea el sistema de permisos: el usuario los aprueba con el comando exacto.
+- `b4a0792`: **Costos es pestaña propia** del panel (`#costos/ramos|flores|articulos|cotizar`), `PanelNegocio fija="costos"`.
+  Insumos con `tipo` flor/articulo; artículos sembrados: PAP-COR, CINTA (20 a 4 $), LAZO (0,40), CAJA (4), DIJE (40 a 8).
+  Aviso rojo si el servidor no corrió negocio-vps.sh (`datos.faltaActualizar`).
+- `e1bd1d0`: 20 flores de la hoja (aster, anturio, azucena, astromelia, agapanto, clavellinas, clavel, estrellas de
+  Belén, gypsophila GYPS, eucalipto, margarita, pinopio, pompón, rosa bebé, soliester, statis, boca de dragón SIN
+  PRECIO, green ball, hortensia, cala). Girasol 10 a 8 $, gerbera 10 a 9 $, lirio 5 a 16 $.
+- `6ff6f11`: recetas completas de los 15 ramos desde la hoja «Precio costo» del Numbers (Ikorart_3.numbers), una
+  sola vez (`negocio_ajustes.recetas_hoja`). Ej.: Granate = 6 rosas + 9 rusco + 2 papel + 1 lazo = 7,94 $.
+  Estimados (no están en la hoja): Trilogía Dorada, Vendimia, Lis Imperial; Gran Júbilo con 10 gerberas (la hoja
+  «Gerbera com» tiene 18). Papel a 3,5 $/20 (la hoja dice 4 $). PENDIENTE que él confirme eso.
+- Bot, grupo del equipo: **cotizar** (`bot/consultas.mjs`, `leerCotizacion`): «cotiza 24 rosas rojas, 5 papeles
+  coreanos y 15 varas de rusco», «cotiza el granate + 1 caja y lo vendo en 25$», «2 paquetes de rosas», «media
+  docena», notas de voz. Costo por línea, total, ganancia/margen y precio sugerido (50/60/70 %).
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
