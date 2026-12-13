@@ -2,7 +2,7 @@
 
 **Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
 Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
-Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, copia en Drive, flor que crece).
+Actualizado: 13 dic 2026. Último commit web: `be65fc0` (ficha de pedido nueva, tarjeta de 9 × 5 cm con vista previa, días en el florero).
 
 ## Reglas del usuario (siempre)
 - Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
@@ -36,7 +36,9 @@ Actualizado: 12 dic 2026. Último commit web: `608a8e5` (negocio en el panel, co
   Móvil, Zelle), 15 RAMOS ($5–$110), horario 9:30 a. m.–6:00 p. m., 1 día de anticipación.
 - Otros datos:
   - Preguntas frecuentes: `src/preguntas-datos.ts`.
-  - Cuidados: `src/cuidados-datos.ts`.
+  - Cuidados: `src/cuidados-datos.ts` (con min/max de días para la gráfica «Días en el florero»).
+  - Tarjeta de dedicatoria: máx. 120 caracteres; vista previa con el diseño impreso de 9 × 5 cm
+    (`src/assets/tarjeta-dorso.webp` y `tarjeta-frente.webp`, sacados del PDF de Canva).
   - Tasa euro del BCV: `src/tasa.ts`.
   - El panel cambia el catálogo en la tabla `ramos_web`.
 - Páginas: /, /catalogo (ficha con `#ramo-<id>`), /pagos, /preguntas, /cuidados, /resenas, /panel.
