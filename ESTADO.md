@@ -141,7 +141,23 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
 - Probado en local (PG16 + PostgREST + Playwright): SQL, triggers, permisos anon/admin, sync con hoja simulada.
 - Ojo: `vite build` sin VITE_SUPABASE_URL elimina el panel (normal); en el VPS sí se incluye.
 
+## Comanda web y DNS de la VPN (`c2178a3`, `caf4b6d`, `1eece02`)
+- Ficha del catálogo: pide «Pedido a nombre de», forma de pago (placas), dirección exacta y quién recibe.
+  Envía a WhatsApp «🌸 *NUEVA ORDEN WEB · IKORART*» con todo el detalle (`mensajeComanda` en `src/pedido.tsx`;
+  también la usa Pagos).
+- Bot (`pedidoWeb` → `ordenWeb` en `bot/respuestas.mjs`): la reconoce, da número de orden, resumen y datos de
+  pago (espera_pago; cotizar → humano). El pedido queda pendiente en el sistema con origen «web» y `para_fecha`
+  (PATCH en `ikorart-bot.mjs`; también en `pedido_desde_comanda` de negocio.sql). El formato viejo sigue entendido.
+- `caf4b6d` sacó del repo `.agents/`, `.claude/` y `skills-lock.json` (se habían colado; sin claves).
+- VPN: unbound en 10.53.53.53 (interfaz dummy `ikdns`), lista Hagezi Pro semanal (timer
+  `ikorart-dns-lista`), DoT a Quad9/Cloudflare 1.1.1.2, puerto 53 de la VPN redirigido. Órdenes `dns`,
+  `dns-lista`, `permitir`, `quitar-permiso`. Probado en local: bloqueo, permitidos y checkconf; la
+  resolución cifrada no se pudo probar aquí (puerto 853 cerrado en el sandbox).
+
 ## Pendiente del usuario
+0. Para lo de la comanda web y la VPN: fetch y reset como ikorart, luego `bash /opt/ikorart/scripts/negocio-vps.sh`
+   (origen web y fecha en la agenda) y `bash /opt/ikorart/scripts/vpn-vps.sh` (DNS; corta la VPN unos segundos).
+   El bot se reinicia solo al actualizarse. Revisar con `vpn-vps.sh dns`.
 1. Instalar lo nuevo: fetch y reset como ikorart (arriba), luego `bash /opt/ikorart/scripts/bot-vps.sh` (bot `77e8b22`)
    y `bash /opt/ikorart/scripts/negocio-vps.sh` (negocio + flor). En Panel → Negocio → Inventario hacer un
    «Conteo» del stock real antes de vender. Después la copia en Drive (LEEME-VPS.md «Copia en Google Drive»).
