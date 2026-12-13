@@ -2,7 +2,7 @@
 
 **Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
 Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
-Actualizado: 13 dic 2026. Último commit web: `be65fc0` (ficha de pedido nueva, tarjeta de 9 × 5 cm con vista previa, días en el florero).
+Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo lo ancho, tarjeta de 9 × 5 cm actualizada y nítida, días en el florero).
 
 ## Reglas del usuario (siempre)
 - Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
