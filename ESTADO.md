@@ -2,7 +2,8 @@
 
 **Responder siempre en español.** El usuario trabaja desde un iPad (Termius por SSH, Chrome) y un teléfono.
 Yo no tengo acceso al servidor: le doy los comandos y él manda capturas.
-Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo lo ancho, tarjeta de 9 × 5 cm actualizada y nítida, días en el florero).
+Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN). Último cambio de la web en sí: `c2178a3`
+(comanda web profesional y agendada por el bot).
 
 ## Reglas del usuario (siempre)
 - Nada de credenciales en el repo, en los logs ni en el chat. Nunca pedir ni mostrar contraseñas o códigos,
@@ -14,6 +15,14 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
 - Excepciones a «nunca inicia», pedidas por él (dic 2026): bienvenida con el enlace de la web a quien escribe por primera vez (aunque sea fuera de horario) ; confirmación al quedar pagado y, al marcar entregado, agradecimiento con enlace de reseña, ambos a cualquier hora (solo a quien ya escribió por WhatsApp). Siempre con pausas y límite por hora. En el grupo, a cualquier hora, responde consultas del panel (ventas, visitas, inventario, finanzas, pedidos, clientes); es el ÚNICO lugar donde da información interna.
   (WhatsApp por QR o código, Instagram por sesión); ya está avisado del riesgo; ir con cuidado anti-baneo.
 - No inventar reseñas.
+- No mostrar en el chat ni en demos su teléfono personal, cédula ni nombre real; tampoco los datos de pago reales
+  que salen del config (Pago Móvil, cédula, titulares). En pruebas usar datos ficticios.
+- Artefactos de diseño: assets generados con código (SVG/Canvas/Three.js) + fotos reales de los ramos;
+  nada de Kie.ai ni APIs de imagen/video.
+- VPN, servidor y web son temas separados: al explicar, no mezclar (él preguntó «¿qué tiene que ver la VPN con
+  la web?»). Los scripts del VPS viven en `scripts/` del repo web, pero no afectan lo publicado. Si lo pide,
+  moverlos al repo privado `Claude`.
+- Nunca `git add -A` en ikorart-web sin revisar `git status`: ahí hay carpetas locales de skills (ignoradas en .gitignore).
 
 ## Repos y ramas
 - **Web y bot**: `/home/user/ikorart-web` = github.com/wilsongalan-07/Ikorart-web.
@@ -42,6 +51,19 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
   - Tasa euro del BCV: `src/tasa.ts`.
   - El panel cambia el catálogo en la tabla `ramos_web`.
 - Páginas: /, /catalogo (ficha con `#ramo-<id>`), /pagos, /preguntas, /cuidados, /resenas, /panel.
+- **Ficha de pedido** (`src/Catalogo.tsx` + `src/pedido.tsx`, commits `be65fc0`, `bcc18ed`, `c2178a3`):
+  - Foto a todo lo ancho arriba (al usuario NO le gustó el marco en arco; quedó la foto como antes).
+  - En móvil es una hoja que se cierra arrastrando hacia abajo (`useArrastre`).
+  - Entrega (pick-up / zona con precio / dirección fuera de la lista «por cotizar»), dirección exacta y quién
+    recibe, fecha, color, tarjeta, «Pedido a nombre de», forma de pago (placas `ElegirPago`), total y botón
+    dorado «Pedir por WhatsApp».
+  - Tarjeta: vista previa con el diseño impreso (PDF v4 de Canva → webp), letra Great Vibes, máx. 120
+    caracteres, ajuste de tamaño por búsqueda binaria, giro 2D (el 3D se veía borroso y daba lag).
+  - Mensaje a WhatsApp: `mensajeComanda()` → «🌸 *NUEVA ORDEN WEB · IKORART*» con ramo, color, entrega,
+    dirección, recibe, fecha, tarjeta, nombre, pago, referencia y total en $ y Bs. Pagos.tsx usa el mismo.
+- Cuidados: gráfica «Días en el florero» (`DiasFlorero`, `.ik-vida`) con min/max por flor.
+- Artefactos de rediseño (privados, solo referencia): «L'Entrée» Art Nouveau Métro
+  https://claude.ai/artifact/MdMG8LfugJwWgRNwEcSRaD (de ahí salieron la ficha, la tarjeta y la gráfica).
 - Reseñas abiertas sin cuenta; los logins de clientes están desactivados. El panel admin usa login + `es_admin()`.
 - `npm run build` = tsc + vite build + `scripts/datos-bot.mjs` (escribe `dist/.bot/datos.json` para el bot,
   que nginx no sirve).
@@ -64,10 +86,16 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
   - Copia diaria a las 3:40 en /var/backups/ikorart.
   - Studio por túnel de Termius.
   - SQL en `supabase/*.sql` (seguridad, reseñas abiertas, catálogo, bot…).
-- **VPN** (`scripts/vpn-vps.sh`):
-  - Túnel SSH para HTTP Injector: FUNCIONA.
-  - IKEv2 en iPad: NO conecta (tenía Turbo VPN activa); falta revisar `journalctl -u strongswan -f`.
-  - WireGuard: sin probar.
+- **VPN** (`scripts/vpn-vps.sh`, usuario `wilsong`):
+  - Túnel SSH (el iPad usa una app de túnel SSH, estilo HTTP Injector): FUNCIONA, es lo que usa a diario.
+  - IKEv2 en iPad: NO conectaba (tenía Turbo VPN activa); sin revisar `journalctl -u strongswan -f`.
+  - WireGuard: perfil `ipad` creado, sin probar.
+  - **DNS propio** 10.53.53.53 (unbound, interfaz dummy `ikdns`): bloquea publicidad con Hagezi Pro (~233 mil
+    dominios, timer semanal `ikorart-dns-lista`), resuelve por DoT con Quad9 y Cloudflare 1.1.1.2. El puerto 53
+    de la VPN y del túnel SSH se redirige a él; DoT/DoH externo (Google, Cloudflare, Quad9, OpenDNS, AdGuard…)
+    se corta. unbound acepta la IP pública como origen (si no, el túnel SSH se queda sin internet: pasó una vez).
+    Órdenes: `dns` (estado + pruebas publicidad/normal/túnel), `dns-lista`, `permitir DOMINIO`, `quitar-permiso`.
+    VERIFICADO 12-dic: browserleaks muestra WoodyNet (Quad9) y Cloudflare con la IP del VPS.
 
 ## Bot de WhatsApp e Instagram (sin IA, sin API de Meta) — último commit `77e8b22`
 - **Partes:**
@@ -141,7 +169,7 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
 - Probado en local (PG16 + PostgREST + Playwright): SQL, triggers, permisos anon/admin, sync con hoja simulada.
 - Ojo: `vite build` sin VITE_SUPABASE_URL elimina el panel (normal); en el VPS sí se incluye.
 
-## Comanda web y DNS de la VPN (`c2178a3`, `caf4b6d`, `1eece02`)
+## Comanda web → bot → sistema y DNS de la VPN (`c2178a3`, `caf4b6d`, `1eece02` … `5789200`)
 - Ficha del catálogo: pide «Pedido a nombre de», forma de pago (placas), dirección exacta y quién recibe.
   Envía a WhatsApp «🌸 *NUEVA ORDEN WEB · IKORART*» con todo el detalle (`mensajeComanda` en `src/pedido.tsx`;
   también la usa Pagos).
@@ -159,7 +187,8 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
   VERIFICADO por el usuario 12-dic: browserleaks muestra WoodyNet (Quad9) y Cloudflare, IP del VPS.
 
 ## Pendiente del usuario
-0. Comanda web: confirmar que corrió `negocio-vps.sh` (origen web y fecha en la agenda). VPN/DNS ya instalado y verificado.
+0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
+   agenda) y probar un pedido real desde el catálogo. VPN/DNS: instalado y verificado.
 1. Instalar lo nuevo: fetch y reset como ikorart (arriba), luego `bash /opt/ikorart/scripts/bot-vps.sh` (bot `77e8b22`)
    y `bash /opt/ikorart/scripts/negocio-vps.sh` (negocio + flor). En Panel → Negocio → Inventario hacer un
    «Conteo» del stock real antes de vender. Después la copia en Drive (LEEME-VPS.md «Copia en Google Drive»).
@@ -171,7 +200,7 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
 4. DNS: registro A `panel` → 85.208.159.174 y luego ejecutar setup.sh. El panel pasa a
    https://panel.ikorart.com y queda activa la redirección 301 de .html.
 5. GitHub: Settings → Pages → Unpublish y borrar la rama gh-pages. Volver a enviar sitemap.xml en Search Console.
-6. VPN: IKEv2 en el iPad (ver arriba); WireGuard sin probar.
+6. VPN: IKEv2 en el iPad (ver arriba) y WireGuard sin probar; el túnel SSH sí funciona.
 7. Opcional: borrar el proyecto viejo de supabase.com. supabase/LEEME.md aún lo menciona (solo es
    documentación).
 
@@ -182,6 +211,10 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
   2. Luego conexión no oficial con IA (Ollama/qwen3: demasiado lento, unos 3 min).
   3. Luego respuestas sin IA (`2430113`).
   4. Después respuestas más rápidas en WhatsApp (`c4758af`).
-  5. Ahora asistente completo con comandas (`cde474a`).
+  5. Asistente completo con comandas (`cde474a`).
+  6. Reconoce el pedido de la web (`145300c`) y desde `c2178a3` el formato nuevo «NUEVA ORDEN WEB»,
+     con número de orden, datos de pago y pedido pendiente en el sistema.
+- Video «la historia de un pedido» (`6ab1d90`, `9cd74f9`, `64a9227`): chat simulado y grabación con datos ficticios.
+- Diciembre: rediseño en artefacto, ficha/tarjeta/gráfica en la web real, comanda web, DNS sin publicidad en la VPN.
 
 - Notas de voz: `bot/voz.mjs` transcribe con whisper.cpp (modelo base q5_1, español) y ffmpeg, en el servidor y sin servicios de pago. Se instala con `scripts/voz-vps.sh` (apagar: `voz-vps.sh quitar`). Si tarda, el bot avisa «estoy escuchando». Si no está instalado, la nota se pasa al equipo como antes.
