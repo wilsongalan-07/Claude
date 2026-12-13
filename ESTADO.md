@@ -227,6 +227,11 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
 - `7d7e59c`: pestaña **Capital** del panel: tabla `aportes` (socio por defecto «Chrystian»), cuenta `capital`;
   «Inyectar dinero» y «Pagar un gasto con capital» (gasto con cuenta capital: no toca el dinero de ventas, sí cuenta
   como gasto en Finanzas). Bot y Drive suman aportes al saldo del capital. Requiere `negocio-vps.sh`.
+- `cdfec28`: **panel de floristas** en pedidos.ikorart.com (`pedidos.html`, `src/Floristas.tsx`): cada florista entra con
+  su cuenta y ve solo sus ramos cobrados del mes, su comisión (8 %, ajuste `comision_florista`) y los totales de la
+  empresa (ventas y ganancia). SQL `supabase/floristas.sql` (lo corre `negocio-vps.sh`). Pendiente del dueño: crear la
+  cuenta de Wilson en Supabase, insertarla en `floristas` (id = su usuario, nombre «Wilson»), DNS «pedidos» → IP del
+  servidor y volver a correr `setup.sh`. Ramos anteriores a diciembre no se asignan.
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
