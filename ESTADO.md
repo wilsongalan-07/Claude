@@ -221,6 +221,8 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   usa los ramos del catálogo de esa flor más cercanos en tamaño (entre dos: proporcional; más grande: papel ∝ √, follaje ∝ ^0,8);
   si no hay ramos de esa flor, los de rosas. Precio recomendado = mismo margen del ramo de referencia, redondeado a 5 $.
   «solo flores» lo apaga. Color de papel («papel crema») se muestra en la línea.
+- `b83971e`: el reinicio automático (`ikorart-bot-codigo.path`) no vigilaba `consultas.mjs` ni `voz.mjs`: los cambios del
+  grupo no entraban hasta correr `bot-vps.sh`. Ya los vigila (hay que correr `bot-vps.sh` una vez para instalarlo).
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
