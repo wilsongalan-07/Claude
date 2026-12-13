@@ -232,6 +232,13 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   empresa (ventas y ganancia). SQL `supabase/floristas.sql` (lo corre `negocio-vps.sh`). Pendiente del dueño: crear la
   cuenta de Wilson en Supabase, insertarla en `floristas` (id = su usuario, nombre «Wilson»), DNS «pedidos» → IP del
   servidor y volver a correr `setup.sh`. Ramos anteriores a diciembre no se asignan.
+- `05b7d36`: `setup.sh` ya no se cae si «pedidos» aún no tiene DNS (getent/ip con `|| true`).
+- `963a479`: `negocio-vps.sh florista` crea (o cambia la contraseña de) la cuenta de un florista y la registra en
+  `floristas`; pide correo, nombre y contraseña sin mostrarla.
+- `ecb9b4c`: **Instagram da la bienvenida fuera de horario** como WhatsApp: fuera del horario el conector revisa la
+  bandeja cada 1-2 min sin marcar visto, guarda los mensajes (`/guardar`) y a quien escribe por primera vez le manda
+  una sola vez el saludo del asistente con el enlace de la web (sin asteriscos, sin usar el @ como nombre). Acepta la
+  solicitud de mensaje solo para saludar. Con el bot o el canal apagados no toca Instagram. `BIENVENIDA=0` lo apaga.
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
