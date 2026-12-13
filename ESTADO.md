@@ -236,7 +236,7 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
 - `963a479`: `negocio-vps.sh florista` crea (o cambia la contraseña de) la cuenta de un florista y la registra en
   `floristas`; pide correo, nombre y contraseña sin mostrarla.
 - `ecb9b4c`: **Instagram da la bienvenida fuera de horario** como WhatsApp: fuera del horario el conector revisa la
-  bandeja cada 1-2 min sin marcar visto, guarda los mensajes (`/guardar`) y a quien escribe por primera vez le manda
+  bandeja cada 15-22 s (como en horario) sin marcar visto, guarda los mensajes (`/guardar`) y a quien escribe por primera vez le manda
   una sola vez el saludo del asistente con el enlace de la web (sin asteriscos, sin usar el @ como nombre). Acepta la
   solicitud de mensaje solo para saludar. Con el bot o el canal apagados no toca Instagram. `BIENVENIDA=0` lo apaga.
 
