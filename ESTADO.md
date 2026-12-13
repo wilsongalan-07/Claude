@@ -214,6 +214,9 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
 - Bot, grupo del equipo: **cotizar** (`bot/consultas.mjs`, `leerCotizacion`): «cotiza 24 rosas rojas, 5 papeles
   coreanos y 15 varas de rusco», «cotiza el granate + 1 caja y lo vendo en 25$», «2 paquetes de rosas», «media
   docena», notas de voz. Costo por línea, total, ganancia/margen y precio sugerido (50/60/70 %).
+- `c9f2412`: el bot de WhatsApp no contestaba en el grupo tras reiniciarse: solo reconocía el grupo si la
+  búsqueda al conectar salía bien. Ahora reintenta (5 s → 15 min) y lo busca al llegar un mensaje de grupo.
+  Si sigue sin responder: `bash /opt/ikorart/scripts/bot-vps.sh registro` (buscar «grupo de registro» / «no encontré el grupo»).
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
