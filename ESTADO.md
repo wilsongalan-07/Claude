@@ -153,11 +153,13 @@ Actualizado: 13 dic 2026. Último commit web: `bcc18ed` (ficha con foto a todo l
   `ikorart-dns-lista`), DoT a Quad9/Cloudflare 1.1.1.2, puerto 53 de la VPN redirigido. Órdenes `dns`,
   `dns-lista`, `permitir`, `quitar-permiso`. Probado en local: bloqueo, permitidos y checkconf; la
   resolución cifrada no se pudo probar aquí (puerto 853 cerrado en el sandbox).
+- Después (`b5c6b5a`, `0da75aa`, `5789200`): se corta DoT/DoH externo en la VPN; el túnel SSH (el iPad usa una
+  app de túnel SSH) también se redirige al DNS. unbound acepta la IP pública como origen, porque sin eso el
+  túnel se quedaba sin internet. `vpn-vps.sh dns` incluye «Prueba túnel SSH».
+  VERIFICADO por el usuario 12-dic: browserleaks muestra WoodyNet (Quad9) y Cloudflare, IP del VPS.
 
 ## Pendiente del usuario
-0. Para lo de la comanda web y la VPN: fetch y reset como ikorart, luego `bash /opt/ikorart/scripts/negocio-vps.sh`
-   (origen web y fecha en la agenda) y `bash /opt/ikorart/scripts/vpn-vps.sh` (DNS; corta la VPN unos segundos).
-   El bot se reinicia solo al actualizarse. Revisar con `vpn-vps.sh dns`.
+0. Comanda web: confirmar que corrió `negocio-vps.sh` (origen web y fecha en la agenda). VPN/DNS ya instalado y verificado.
 1. Instalar lo nuevo: fetch y reset como ikorart (arriba), luego `bash /opt/ikorart/scripts/bot-vps.sh` (bot `77e8b22`)
    y `bash /opt/ikorart/scripts/negocio-vps.sh` (negocio + flor). En Panel → Negocio → Inventario hacer un
    «Conteo» del stock real antes de vender. Después la copia en Drive (LEEME-VPS.md «Copia en Google Drive»).
