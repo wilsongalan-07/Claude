@@ -243,6 +243,10 @@ Actualizado: 13 dic 2026. Último commit del repo web: `5789200` (DNS de la VPN)
   ganancia/margen del periodo (se ven aparte); igual en la consulta *finanzas* del grupo. En «Gastos del periodo» la
   cuenta de cada gasto es un selector para corregirla. Caso real: el gasto de $100 de flores se anotó en Efectivo $
   (el efectivo quedó en −$30); se corrige cambiándolo a «Capital» desde la tabla.
+- `7b7f937`: en el teléfono los gastos del periodo son tarjetas con «Pagado con» a la vista.
+- `be053bf`: «Dónde está el dinero» → **Ajustar saldo**: se escribe lo que hay hoy en la cuenta y se calcula el
+  saldo inicial (puede quedar negativo). Caso real: Pago Móvil marcaba Bs 60.842,24 pero el banco está en 0 (el
+  dinero pasó a Binance $40 y efectivo $70, ya puestos como saldo inicial).
 
 ## Pendiente del usuario
 0. Comanda web: confirmar que corrió `bash /opt/ikorart/scripts/negocio-vps.sh` (origen «web» y fecha en la
